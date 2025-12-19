@@ -138,6 +138,7 @@
                                 (realpart b)))
                         (abs (- (imagpart a)
                                 (imagpart b)))))
+        ((arrayp a) (reduce #'+ (mapcar #'abs (map 'list #'- a b))))
         ((not (third a)) (+ (abs (- (car a)
                                     (car b)))
                             (abs (- (cadr a)
@@ -371,16 +372,6 @@
            (setf (gethash ,key ,memo)
                  (block memo
                         ,@body)))))))
-
-(defmacro unless-already-seen ((ht &rest key-parts) &body body)
-  (with-gensyms (memo key)
-    `(let ((,memo ,ht)
-           (,key (list ,@key-parts)))
-       (flet ((,(symb "UNSEE") () (remhash ,key ,memo)))
-         (unless (gethash ,key ,memo)
-           (setf (gethash ,key ,memo) t)
-           (block unless-already-seen
-                  ,@body))))))
 
 ;;;; Math ---------------------------------------------------------------------
 
@@ -636,6 +627,7 @@
                       (test 'eql) state-key prune
                       &aux (cost-so-far (make-hash-table :test test))
                       (come-from (make-hash-table :test test)))
+  (declare (optimize (debug 3)))
   (when goal-state (setf goalp (partial-1 test goal-state)))
   (macrolet ((priority (state-cost state)
                `(+ ,state-cost (funcall heuristic ,state)))
@@ -842,6 +834,21 @@
 
 ;;;; Problems -----------------------------------------------------------------
 
+#+#:excluded (progn
+               (setf (uiop:getenv "PRIMARY_KEY")
+                     (progn
+                       (format *query-io* "~a=" "PRIMARY_KEY")
+                       (force-output *query-io*)
+                       (read-line *query-io*))
+                     (uiop:getenv "KEY_DERIVATION_SALT")
+                     (progn
+                       (format *query-io* "~a=" "KEY_DERIVATION_SALT")
+                       (force-output *query-io*)
+                       (read-line *query-io*)))
+               (values))
+#+#:excluded (ql:quickload :cl-dotenv)
+#+#:excluded (.env:load-env (asdf:system-relative-pathname "aoc" "./.env"))
+
 (defun read-decrypted-problem-input (year day)
   (labels ((decrypt (ciphertext)
              (classified:decrypt (make-instance 'classified::encryptor)
@@ -855,7 +862,7 @@
         (with-standard-io-syntax
           (read-from-string
             (uiop:read-file-string (problem-input-path year day "enc"))))))))
-#+#:excluded (read-decrypted-problem-input 2023 25)
+#+#:excluded (read-decrypted-problem-input 2022 10)
 #+#:excluded (time
                (dorangei (year 2015 2023)
                  (dorangei (day 1 25)
@@ -919,7 +926,7 @@
 (defmacro deftest (name &body body)
   "Define a test function and add it to `*tests*`."
   `(progn
-     (let ((1am:*tests* nil))
+     (let ((1am:*tests* nil)) ; don't clobber 1AM:*TESTS* -- user ours instead
        (1am:test ,name ,@body))
      (pushnew ',name *tests*)))
 
