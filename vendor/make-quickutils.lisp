@@ -104,6 +104,8 @@
                :void
                :when-let
                :when-not
+               :when-not-seen
+               :when-not-seen-or-better
                :while
                :while-not
                :with-gensyms

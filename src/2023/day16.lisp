@@ -20,7 +20,7 @@
          (seen (make-hash-table :test 'equal)))
     (labels ((dfs (pos dir &aux (ch (gethash pos map)))
                (if (not ch) (return-from dfs))
-               (unless-already-seen (seen pos dir)
+               (when-not-seen (seen pos dir)
                  (setf (gethash pos energized) t)
                  (cond ((char= ch #\.) (dfs (move-straight dir pos) dir))
                        ((char= ch #\\) (bnd1 dir (if (zerop (first dir))

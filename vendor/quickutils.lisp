@@ -2,7 +2,7 @@
 ;;;; See http://quickutil.org for details.
 
 ;;;; To regenerate:
-;;;; (qtlc:save-utils-as "quickutils.lisp" :utilities '(:@ :AAND :AIF :ALIST :ALIST-KEYS :ALIST-VALUES :APPENDF :APROG1 :ASSOC-VALUE :AWHEN :BND* :BND1 :CONTINUABLE :COPY-ARRAY :COPY-HASH-TABLE :DBG :DBGL :DEFACCESSOR :DIGITS :DIVF :DOALIST :DOESEQ :DOESUBLISTS :DOHASH :DOHASHK :DOHASHV :DOLISTS :DORANGE :DORANGEI :DOSEQ :DOSEQS :DOSUBLISTS :ENUMERATE :FLATTEN :FN :HASH-TABLE-ALIST :HASH-TABLE-KEY-EXISTS-P :HASH-TABLE-KEYS :HASH-TABLE-VALUES :IF-LET :IF-NOT :IOTA :KEEP-IF :KEEP-IF-NOT :LAST-ELT :LET1 :LOOPING :MAKE-KEYWORD :MKLIST :MKSTR :MULF :NCYCLE :PARTITION-IF :PCASE :PLIST-KEYS :PLIST-VALUES :PMX :PR :PRN :PROG1-LET :PRS :PSX :RANDOM-ELT :RECURSIVELY :REMOVEF :REPEAT :RETRIABLE :SHUFFLE :SPR :SPRN :SPRS :STRING-ENDS-WITH-P :STRING-STARTS-WITH-P :SUBDIVIDE :SUBSEQ- :SYMB :TAKE :UNDEFCLASS :UNDEFCONSTANT :UNDEFMACRO :UNDEFMETHOD :UNDEFPACKAGE :UNDEFPARAMETER :UNDEFUN :UNDEFVAR :UNTIL :VALUE-AT :VOID :WHEN-LET :WHEN-NOT :WHILE :WHILE-NOT :WITH-GENSYMS :XOR :ZAPF :~> :~>>) :ensure-package T :package "AOC.QUICKUTILS")
+;;;; (qtlc:save-utils-as "quickutils.lisp" :utilities '(:@ :AAND :AIF :ALIST :ALIST-KEYS :ALIST-VALUES :APPENDF :APROG1 :ASSOC-VALUE :AWHEN :BND* :BND1 :CONTINUABLE :COPY-ARRAY :COPY-HASH-TABLE :DBG :DBGL :DEFACCESSOR :DIGITS :DIVF :DOALIST :DOESEQ :DOESUBLISTS :DOHASH :DOHASHK :DOHASHV :DOLISTS :DORANGE :DORANGEI :DOSEQ :DOSEQS :DOSUBLISTS :ENUMERATE :FLATTEN :FN :HASH-TABLE-ALIST :HASH-TABLE-KEY-EXISTS-P :HASH-TABLE-KEYS :HASH-TABLE-VALUES :IF-LET :IF-NOT :IOTA :KEEP-IF :KEEP-IF-NOT :LAST-ELT :LET1 :LOOPING :MAKE-KEYWORD :MKLIST :MKSTR :MULF :NCYCLE :PARTITION-IF :PCASE :PLIST-KEYS :PLIST-VALUES :PMX :PR :PRN :PROG1-LET :PRS :PSX :RANDOM-ELT :RECURSIVELY :REMOVEF :REPEAT :RETRIABLE :SHUFFLE :SPR :SPRN :SPRS :STRING-ENDS-WITH-P :STRING-STARTS-WITH-P :SUBDIVIDE :SUBSEQ- :SYMB :TAKE :UNDEFCLASS :UNDEFCONSTANT :UNDEFMACRO :UNDEFMETHOD :UNDEFPACKAGE :UNDEFPARAMETER :UNDEFUN :UNDEFVAR :UNTIL :VALUE-AT :VOID :WHEN-LET :WHEN-NOT :WHEN-NOT-SEEN :WHEN-NOT-SEEN-OR-BETTER :WHILE :WHILE-NOT :WITH-GENSYMS :XOR :ZAPF :~> :~>>) :ensure-package T :package "AOC.QUICKUTILS")
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (unless (find-package "AOC.QUICKUTILS")
@@ -47,7 +47,9 @@
                                          :UNDEFMETHOD :UNDEFPACKAGE
                                          :UNDEFPARAMETER :UNDEFUN :UNDEFVAR
                                          :UNTIL :VOID :WHEN-LET :WHEN-NOT
-                                         :WHILE :WHILE-NOT :XOR :ZAPF :~> :~>>))))
+                                         :WHEN-NOT-SEEN
+                                         :WHEN-NOT-SEEN-OR-BETTER :WHILE
+                                         :WHILE-NOT :XOR :ZAPF :~> :~>>))))
 
   (deftype string-designator ()
     "A string designator type. A string designator is either a string, a symbol,
@@ -1875,6 +1877,54 @@ PROGN."
     `(when (not ,test) ,@body))
   
 
+  (defmacro when-not-seen ((seen &rest key-parts) &body body)
+   "Runs `body` if the LIST `key` created via `key-parts` is not found
+inside `seen`.
+
+If `body` runs, a new entry is added to `seen` to associate `cost` with `key`.
+
+Notes:
+- Inside `body`, the function FORGET can be used to remove the current key from `seen`.
+- `body` is wrapped inside a BLOCK named WHEN-NOT-SEEN-OR-BETTER.
+"
+   (let ((key (if (= (length key-parts) 1) (car key-parts) `(list ,@key-parts))))
+     (with-gensyms (seen$ key$ existing-value)
+       `(let* ((,seen$ ,seen)
+               (,key$ ,key)
+               (,existing-value (gethash ,key$ ,seen$)))
+          (flet ((,(intern "FORGET") () (remhash ,key$ ,seen$)))
+            (when (null ,existing-value)
+              (setf (gethash ,key$ ,seen$) t)
+              (block when-not-seen
+                ,@body)))))))
+  
+
+  (defmacro when-not-seen-or-better ((seen betterp cost &rest key-parts) &body body)
+   "Runs `body` if the LIST `key` created via `key-parts` is not found
+inside `seen` or if `cost` is `betterp` the value found.
+
+If `body` runs, a new entry is added to `seen` to associate `cost` with `key`.
+
+This macro is particularly useful in search algorithms where you want to avoid
+exploring previously seen states unless you have a better cost.
+
+Notes:
+- Inside `body`, the function FORGET can be used to remove the current key from `seen`.
+- `body` is wrapped inside a BLOCK named WHEN-NOT-SEEN-OR-BETTER.
+"
+   (let ((key (if (= (length key-parts) 1) (car key-parts) `(list ,@key-parts))))
+     (with-gensyms (seen$ key$ existing-value)
+       `(let* ((,seen$ ,seen)
+               (,key$ ,key)
+               (,existing-value (gethash ,key$ ,seen$)))
+          (flet ((,(intern "FORGET") () (remhash ,key$ ,seen$)))
+            (when (or (null ,existing-value)
+                      (funcall #',betterp ,cost ,existing-value))
+              (setf (gethash ,key$ ,seen$) ,cost)
+              (block when-not-seen-or-better
+                ,@body)))))))
+  
+
   (defmacro while (expression &body body)
     "Executes `body` while `expression` is true."
     `(loop while ,expression do
@@ -2035,7 +2085,7 @@ Examples:
             string-ends-with-p string-starts-with-p subdivide subseq- symb take
             undefclass undefconstant undefmacro undefmethod undefpackage
             undefparameter undefun undefvar until value-at void when-let
-            when-let* when-not while while-not with-gensyms with-unique-names
-            xor zapf ~> ~>>)))
+            when-let* when-not when-not-seen when-not-seen-or-better while
+            while-not with-gensyms with-unique-names xor zapf ~> ~>>)))
 
 ;;;; END OF quickutils.lisp ;;;;

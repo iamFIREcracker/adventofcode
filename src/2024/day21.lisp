@@ -39,8 +39,7 @@
                 (setf best cost))
             (when (= cost best)
               (collect! (coerce (reverse path) 'string))))
-          (when (<= cost (gethash pos seen most-positive-fixnum))
-            (setf (gethash pos seen) cost)
+          (when-not-seen-or-better (seen <= cost pos)
             (destructuring-bind (i j) pos
               (doseq ((di dj ch) '((-1 0 #\^) (0 1 #\>) (1 0 #\v) (0 -1 #\<)))
                 (let ((ni (+ i di)) (nj (+ j dj)))
