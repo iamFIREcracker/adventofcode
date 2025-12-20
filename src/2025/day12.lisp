@@ -46,7 +46,6 @@
             rotated-cw3
             (select-pixels rotated-cw3 (indices-flip-v)))
       :test 'string=)))
-#+#:excluded (generate-patterns (~> (read-input) first fifth ))
 
 
 (defun overlap-not? (region w sh i j)
