@@ -7,8 +7,8 @@
 
 
 (define-solution (2026 01) (ids read-container-ids)
-  (let1 ff (frequencies ids)
-    (values (reduce #'* (sort (copy-seq ff) #'> :key #'cdr) :key #'car :end 3)
-            (reduce #'* (sort (copy-seq ff) #'< :key #'cdr) :key #'car :end 3))))
+  (let1 ff (sort (frequencies ids) #'> :key #'cdr)
+    (values (reduce #'* ff :key #'car :end 3)
+            (reduce #'* (reverse ff) :key #'car :end 3))))
 
 (define-test (2026 01) (609261609 136550880))
