@@ -86,6 +86,7 @@
                  (:auto-module "2023")
                  (:auto-module "2024")
                  (:auto-module "2025")
+                 (:auto-module "2026")
                  )))
   :in-order-to ((test-op (test-op :aoc/tests))))
 
