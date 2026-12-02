@@ -33,6 +33,8 @@
               #:pileup
               #:split-sequence
               #:st-json
+              #:linear-programming
+              #:linear-programming-glpk
 
               )
   :components
