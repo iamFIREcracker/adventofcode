@@ -2,7 +2,7 @@
 ;;;; See http://quickutil.org for details.
 
 ;;;; To regenerate:
-;;;; (qtlc:save-utils-as "quickutils.lisp" :utilities '(:@ :AAND :AIF :ALIST :ALIST-KEYS :ALIST-VALUES :APPENDF :APROG1 :ASSOC-VALUE :AWHEN :BND* :BND1 :CONTINUABLE :COPY-ARRAY :COPY-HASH-TABLE :DBG :DBGL :DEFACCESSOR :DIGITS :DIVF :DOALIST :DOESEQ :DOESUBLISTS :DOHASH :DOHASHK :DOHASHV :DOLISTS :DORANGE :DORANGEI :DOSEQ :DOSEQS :DOSUBLISTS :ENUMERATE :FLATTEN :FN :HASH-TABLE-ALIST :HASH-TABLE-KEY-EXISTS-P :HASH-TABLE-KEYS :HASH-TABLE-VALUES :IF-LET :IF-NOT :IOTA :KEEP-IF :KEEP-IF-NOT :LAST-ELT :LET1 :LOOPING :MAKE-KEYWORD :MKLIST :MKSTR :MULF :NCYCLE :PARTITION-IF :PCASE :PLIST-KEYS :PLIST-VALUES :PMX :PR :PRN :PROG1-LET :PRS :PSX :RANDOM-ELT :RECURSIVELY :REMOVEF :REPEAT :RETRIABLE :SHUFFLE :SPR :SPRN :SPRS :STRING-ENDS-WITH-P :STRING-STARTS-WITH-P :SUBDIVIDE :SUBSEQ- :SYMB :TAKE :UNDEFCLASS :UNDEFCONSTANT :UNDEFMACRO :UNDEFMETHOD :UNDEFPACKAGE :UNDEFPARAMETER :UNDEFUN :UNDEFVAR :UNTIL :UNTIL-EQ :VALUE-AT :VOID :WHEN-LET :WHEN-NOT :WHEN-NOT-SEEN :WHEN-NOT-SEEN-OR-BETTER :WHILE :WHILE-EQ :WHILE-NOT :WITH-GENSYMS :XOR :ZAPF :~> :~>>) :ensure-package T :package "AOC.QUICKUTILS")
+;;;; (qtlc:save-utils-as "quickutils.lisp" :utilities '(:@ :AAND :AIF :ALIST :ALIST-KEYS :ALIST-VALUES :APPENDF :APROG1 :ASSOC-VALUE :AWHEN :BND* :BND1 :CONTINUABLE :COPY-ARRAY :COPY-HASH-TABLE :DBG :DBGL :DEFACCESSOR :DIGITS :DIVF :DOALIST :DOESEQ :DOESUBLISTS :DOHASH :DOHASHK :DOHASHV :DOLISTS :DORANGE :DORANGEI :DOSEQ :DOSEQS :DOSUBLISTS :ENUMERATE :FLATTEN :FN :HASH-TABLE-ALIST :HASH-TABLE-KEY-EXISTS-P :HASH-TABLE-KEYS :HASH-TABLE-VALUES :IF-LET :IF-NOT :IOTA :KEEP-IF :KEEP-IF-NOT :LAST-ELT :LET1 :LOOPING :MAKE-KEYWORD :MKLIST :MKSTR :MULF :NCYCLE :PARTITION-IF :PCASE :PLIST-KEYS :PLIST-VALUES :PMX :PR :PRN :PROG1-LET :PRS :PSX :RANDOM-ELT :RECURSIVELY :REMOVEF :REPEAT :RETRIABLE :SHUFFLE :SPR :SPRN :SPRS :STRING-ENDS-WITH-P :STRING-STARTS-WITH-P :SUBDIVIDE :SUBSEQ- :SYMB :TAKE :UNDEFCLASS :UNDEFCONSTANT :UNDEFMACRO :UNDEFMETHOD :UNDEFPACKAGE :UNDEFPARAMETER :UNDEFUN :UNDEFVAR :UNTIL :UNTIL-CHANGED :VALUE-AT :VOID :WHEN-LET :WHEN-NOT :WHEN-NOT-SEEN :WHEN-NOT-SEEN-OR-BETTER :WHILE :WHILE-NOT :WITH-GENSYMS :XOR :ZAPF :~> :~>>) :ensure-package T :package "AOC.QUICKUTILS")
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (unless (find-package "AOC.QUICKUTILS")
@@ -33,24 +33,23 @@
                                          :CIRCULAR-LIST
                                          :PROPER-LIST-LENGTH/LAST-CAR
                                          :PROPER-LIST-P :PROPER-LIST
-                                         :PROPER-SEQUENCE :LAST-ELT :LOOPING
-                                         :MAKE-KEYWORD :MKLIST :MKSTR :MULF
-                                         :NCYCLE :PARTITION-IF :PCASE
+                                         :PROPER-SEQUENCE :LAST-ELT :SPR
+                                         :LOOPING :MAKE-KEYWORD :MKLIST :MKSTR
+                                         :MULF :NCYCLE :PARTITION-IF :PCASE
                                          :PLIST-KEYS :PLIST-VALUES :PMX :PR
                                          :PRN :PROG1-LET :PRS :PSX :RANDOM-ELT
                                          :RECURSIVELY :REMOVEF :REPEAT
-                                         :RETRIABLE :SHUFFLE :SPR :SPRN :SPRS
+                                         :RETRIABLE :SHUFFLE :SPRN :SPRS
                                          :STRING-ENDS-WITH-P
                                          :STRING-STARTS-WITH-P :SUBDIVIDE
                                          :SUBSEQ- :SYMB :TAKE :UNDEFCLASS
                                          :UNDEFCONSTANT :UNDEFMACRO
                                          :UNDEFMETHOD :UNDEFPACKAGE
                                          :UNDEFPARAMETER :UNDEFUN :UNDEFVAR
-                                         :UNTIL :UNTIL-EQ :VOID :WHEN-LET
+                                         :UNTIL :UNTIL-CHANGED :VOID :WHEN-LET
                                          :WHEN-NOT :WHEN-NOT-SEEN
                                          :WHEN-NOT-SEEN-OR-BETTER :WHILE
-                                         :WHILE-EQ :WHILE-NOT :XOR :ZAPF :~>
-                                         :~>>))))
+                                         :WHILE-NOT :XOR :ZAPF :~> :~>>))))
 
   (deftype string-designator ()
     "A string designator type. A string designator is either a string, a symbol,
@@ -421,10 +420,22 @@ Returns the first arg."
   
 
   (defmacro dbgl (&rest args)
-    "Print `args`, labeled, separated by a newline, and followed by a final
-newline.  Returns the last arg. labeled and readably."
+    "Print each of `args` on its own line, labeled with its source form, then
+print an empty line.  Values are printed readably (with PRIN1), so the string
+\"1\" is distinguishable from the number 1.  Returns no values.
+
+Example:
+
+    (let ((n 1) (s \"1\"))
+      (dbgl n s (+ n 2)))
+    >> N 1
+    >> S \"1\"
+    >> (+ N 2) 3
+    >>
+"
     `(progn
-       ,@(mapcar (lambda (arg) `(dbg ',arg ,arg)) args)
+       ,@(mapcar (lambda (arg) `(format t "~A ~S~%" ,(prin1-to-string arg) ,arg))
+                 args)
        (terpri)
        (finish-output)
        (values)))
@@ -569,43 +580,52 @@ Example:
   
 
   (defmacro doeseq ((count var seq &optional (result nil result?)) &body body)
-    "Executes `body` once for each element of `seq`, with `var` bound to the element,
-and `count` bound to increasing integer values starting from 0.  Then `result`
-is returned.
+    "Execute `body` once for each element of `seq`, a list or a vector, with `var`
+bound to the element and `count` bound to its position, counting up from 0.
+Then return `result`; the values of `count` and `var` are unspecified when
+`result` is evaluated.  `body` is evaluated in an implicit block named NIL,
+and appears once in the expansion.
 
-Note: it's possible to change the count start value by passing in a LIST,
-instad of a symbol, where the first element is the name of count variable, and
-the second is the count start value.
+To count from another value, pass the list `(count start)` in place of
+`count`; `start` is evaluated once, before the iteration begins.
 
-Note: DOESEQ expands to a LOOP form, so `var` can either be a symbol, or a
-lambda-list.
+`var` is a LOOP destructuring pattern: either a symbol, or a tree of symbols
+that destructures each element, where NIL ignores the matching part.
 
 Examples:
 
-    ;; Count starting from 0
+    ;; Count from 0
     (doeseq (i x '(a b c d)) (prin1 i) (princ \" \") (prin1 x) (princ \" \"))
     >> 0 A 1 B 2 C 3 D
     => NIL
 
-    ;; Custom count start 
+    ;; Count from 1
     (doeseq ((i 1) x '(a b c d)) (prin1 i) (princ \" \") (prin1 x) (princ \" \"))
     >> 1 A 2 B 3 C 4 D
     => NIL
+
+    ;; Destructure each element, and return a result
+    (doeseq (i (x nil) #((a 1) (b 2)) 'done) (prin1 i) (princ \" \") (prin1 x) (princ \" \"))
+    >> 0 A 1 B
+    => DONE
 "
-    (once-only (seq)
-      (let ((count-var (if (atom count) count (car count)))
-            (count-start (if (atom count) 0 (cadr count))))
-        `(etypecase ,seq
-           (list (loop
-                   :for ,count-var :from ,count-start
-                   :for ,var :in ,seq :do
-                   ,@body
-                   ,@(when result? `(:finally (return ,result)))))
-           (sequence (loop
-                       :for ,count-var :from ,count-start
-                       :for ,var :across ,seq :do
-                       ,@body
-                       ,@(when result? `(:finally (return ,result)))))))))
+    (let ((count-var (if (atom count) count (car count)))
+          (count-start (if (atom count) 0 (cadr count)))
+          (seq$ (gensym "SEQ"))
+          (list-p$ (gensym "LIST-P"))
+          (tail$ (gensym "TAIL"))
+          (index$ (gensym "INDEX")))
+      ;; A single LOOP serves both lists and vectors, so that BODY is expanded
+      ;; once: LIST-P selects between popping TAIL and indexing SEQ.
+      `(loop
+         :with ,seq$ := ,seq
+         :with ,list-p$ := (listp ,seq$)
+         :with ,tail$ := (and ,list-p$ ,seq$)
+         :for ,count-var :from ,count-start
+         :for ,index$ :from 0 :below (length ,seq$)
+         :for ,var := (if ,list-p$ (pop ,tail$) (aref ,seq$ ,index$))
+         :do (progn ,@body)
+         ,@(when result? `(:finally (return ,result))))))
   
 
   (defmacro doesublists ((count var list &optional (result nil result?)) &body body)
@@ -715,11 +735,13 @@ lexical environmnet."
   
 
   (defmacro doseq ((var seq &optional (result nil result?)) &body body)
-    "Executes `body` once for each element of `seq`, with `var` bound to the element.
-Then `result` is returned.
+    "Execute `body` once for each element of `seq`, a list or a vector, with `var`
+bound to the element.  Then return `result`; the value of `var` is unspecified
+when `result` is evaluated.  `body` is evaluated in an implicit block named
+NIL, and appears once in the expansion.
 
-Note: DOSEQ expands to a LOOP form, so `var` can either be a symbol, or a
-lambda-list.
+`var` is a LOOP destructuring pattern: either a symbol, or a tree of symbols
+that destructures each element, where NIL ignores the matching part.
 
 Examples:
 
@@ -728,25 +750,35 @@ Examples:
     >> 1 2 3 4
     => NIL
 
-    ;; Iterate a SEQUENCE
+    ;; Iterate a VECTOR
     (doseq (x #(1 2 3 4)) (prin1 x) (princ \" \"))
     >> 1 2 3 4
     => NIL
 
-    ;; Return form
-    (doseq (x '(1 2 3 4) 'ret-form) (prin1 x) (princ \" \"))
+    ;; Return a result
+    (doseq (x '(1 2 3 4) 'done) (prin1 x) (princ \" \"))
     >> 1 2 3 4
-    => RET-FORM
+    => DONE
 
-    ;; Iteration with structural binding
-    (doseq ((x _) '((1 a) (2 b) (3 c) (4 d)) 'ret-form) (prin1 x) (princ \" \"))
+    ;; Destructure each element
+    (doseq ((x nil) '((1 a) (2 b) (3 c) (4 d)) 'done) (prin1 x) (princ \" \"))
     >> 1 2 3 4
-    => RET-FORM
+    => DONE
 "
-    (once-only (seq)
-      `(etypecase ,seq
-         (list (loop :for ,var :in ,seq :do ,@body ,@(when result? `(:finally (return ,result)))))
-         (sequence (loop :for ,var :across ,seq :do ,@body ,@(when result? `(:finally (return ,result))))))))
+    (let ((seq$ (gensym "SEQ"))
+          (list-p$ (gensym "LIST-P"))
+          (tail$ (gensym "TAIL"))
+          (index$ (gensym "INDEX")))
+      ;; A single LOOP serves both lists and vectors, so that BODY is expanded
+      ;; once: LIST-P selects between popping TAIL and indexing SEQ.
+      `(loop
+         :with ,seq$ := ,seq
+         :with ,list-p$ := (listp ,seq$)
+         :with ,tail$ := (and ,list-p$ ,seq$)
+         :for ,index$ :from 0 :below (length ,seq$)
+         :for ,var := (if ,list-p$ (pop ,tail$) (aref ,seq$ ,index$))
+         :do (progn ,@body)
+         ,@(when result? `(:finally (return ,result))))))
   
 
   (defmacro doseqs (((var1 seq1) (var2 seq2) &rest var-seq-specs) &body body)
@@ -1085,6 +1117,11 @@ sequence, is an empty sequence, or if OBJECT cannot be stored in SEQUENCE."
                     :expected-type '(and proper-sequence (not (satisfies emptyp))))))))
   
 
+  (defun spr (&rest args)
+    "Print `args` into a string, and return it."
+    (format nil "~{~A~}" args))
+  
+
   (defparameter *looping-reduce-keywords*  '(collect! append!
                                              adjoin!
                                              push!
@@ -1095,7 +1132,8 @@ sequence, is an empty sequence, or if OBJECT cannot be stored in SEQUENCE."
                                              always!
                                              never!
                                              thereis!
-                                             spr!))
+                                             spr!
+                                             gethash!))
 
   (defun %extract-reduce-keywords (body)
     "Walk `body` and collect any symbol that matches any of the keywords inside
@@ -1139,14 +1177,18 @@ E.g. COLLECT! is compatible with APPEND!, but not with SUM!"
                (thereis! (aif (find 'thereis! rest :test-not 'eq)
                            (error "Cannot use ~A together with ~A" it k)))
                (spr! (aif (find 'spr! rest :test-not 'eq)
-                       (error "Cannot use ~A together with ~A" it k))))))
+                       (error "Cannot use ~A together with ~A" it k)))
+               (gethash! (aif (find 'gethash! rest :test-not 'eq)
+                           (error "Cannot use ~A together with ~A" it k))))))
       (loop for (k . rest) on keywords do (incompatible-keyword! k rest))))
 
-  (defun %initialize-result (keywords)
+  (defun %initialize-result (keywords hash-table-arguments)
     "Initialize the LOOPING return value
  E.g. when COLLECT!-ing, the initial value will be NIL; when SUM!-ing, the
- initial value will be 0"
+ initial value will be 0; when GETHASH!-ing, the initial value will be a hash
+ table made with `hash-table-arguments`"
     (ecase (car keywords)
+      (gethash! `(make-hash-table ,@hash-table-arguments))
       ((collect! append! adjoin! push! minimize! maximize!) nil)
       ((sum! count!) 0)
       (multiply! 1)
@@ -1155,80 +1197,147 @@ E.g. COLLECT! is compatible with APPEND!, but not with SUM!"
       (thereis! nil)
       (spr! "")))
 
-  (defgeneric %expand-keyword-into-label (k result result-aux last short-circuit-tag)
-    (:method ((k (eql 'collect!)) result result-aux last short-circuit-tag)
+  (defgeneric %expand-keyword-into-label (k result result-aux last seen short-circuit-tag)
+    (:method ((k (eql 'collect!)) result result-aux last seen short-circuit-tag)
       `(,(intern "COLLECT!") (item)
          (if (not ,last)
            (prog1 (push item ,result)
              (setf ,last ,result))
            (prog1 (push item (cdr ,last))
              (setf ,last (cdr ,last))))))
-    (:method ((k (eql 'append!)) result result-aux last short-circuit-tag)
+    (:method ((k (eql 'append!)) result result-aux last seen short-circuit-tag)
       `(,(intern "APPEND!") (item)
-         (setf ,result (append ,result item)
-               ,last (last item))
+         (let ((copy (copy-list item)))
+           (when copy
+             (if ,last
+               (setf (cdr ,last) copy)
+               (setf ,result copy))
+             (setf ,last (last copy))))
          item))
-    (:method ((k (eql 'adjoin!)) result result-aux last short-circuit-tag)
+    (:method ((k (eql 'adjoin!)) result result-aux last seen short-circuit-tag)
       `(,(intern "ADJOIN!") (item &rest adjoin-args &key (test 'equal) &allow-other-keys)
          (setf ,result (apply #'adjoin item ,result :test test adjoin-args))))
-    (:method ((k (eql 'push!)) result result-aux last short-circuit-tag)
+    (:method ((k (eql 'push!)) result result-aux last seen short-circuit-tag)
       `(,(intern "PUSH!") (item)
          (setf ,result (cons item ,result))))
-    (:method ((k (eql 'sum!)) result result-aux last short-circuit-tag)
+    (:method ((k (eql 'sum!)) result result-aux last seen short-circuit-tag)
       `(,(intern "SUM!") (item)
          (incf ,result item)))
-    (:method ((k (eql 'multiply!)) result result-aux last short-circuit-tag)
+    (:method ((k (eql 'multiply!)) result result-aux last seen short-circuit-tag)
       `(,(intern "MULTIPLY!") (item)
          (setf ,result (* ,result item))))
-    (:method ((k (eql 'count!)) result result-aux last short-circuit-tag)
+    (:method ((k (eql 'count!)) result result-aux last seen short-circuit-tag)
       `(,(intern "COUNT!") (item)
          (when item
            (incf ,result))))
-    (:method ((k (eql 'minimize!)) result result-aux last short-circuit-tag)
+    (:method ((k (eql 'minimize!)) result result-aux last seen short-circuit-tag)
       `(,(intern "MINIMIZE!") (item &key (predicate '<) (key 'identity))
-         (if (not ,result)
-           (setf ,result-aux (funcall key item) ,result item)
-           (let ((aux (funcall key item)))
-             (if (funcall predicate aux ,result-aux)
-               (setf ,result-aux aux ,result item))))))
-    (:method ((k (eql 'maximize!)) result result-aux last short-circuit-tag)
+         (let ((aux (funcall key item)))
+           (when (or (not ,seen) (funcall predicate aux ,result-aux))
+             (setf ,seen t ,result-aux aux ,result item)))))
+    (:method ((k (eql 'maximize!)) result result-aux last seen short-circuit-tag)
       `(,(intern "MAXIMIZE!") (item &key (predicate '>) (key 'identity))
-         (if (not ,result)
-           (setf ,result-aux (funcall key item) ,result item)
-           (let ((aux (funcall key item)))
-             (if (funcall predicate aux ,result-aux)
-               (setf ,result-aux aux ,result item))))))
-    (:method ((k (eql 'always!)) result result-aux last short-circuit-tag)
+         (let ((aux (funcall key item)))
+           (when (or (not ,seen) (funcall predicate aux ,result-aux))
+             (setf ,seen t ,result-aux aux ,result item)))))
+    (:method ((k (eql 'always!)) result result-aux last seen short-circuit-tag)
       `(,(intern "ALWAYS!") (item)
          (if (not item)
            (progn
              (setf ,result nil)
              (throw ',short-circuit-tag nil))
            item)))
-    (:method ((k (eql 'never!)) result result-aux last short-circuit-tag)
+    (:method ((k (eql 'never!)) result result-aux last seen short-circuit-tag)
       `(,(intern "NEVER!") (item)
          (if item
            (progn
              (setf ,result nil)
              (throw ',short-circuit-tag nil))
            t)))
-    (:method ((k (eql 'thereis!)) result result-aux last short-circuit-tag)
+    (:method ((k (eql 'thereis!)) result result-aux last seen short-circuit-tag)
       `(,(intern "THEREIS!") (item)
          (when item
            (setf ,result item)
            (throw ',short-circuit-tag item))))
-    (:method ((k (eql 'spr!)) result result-aux last short-circuit-tag)
+    (:method ((k (eql 'spr!)) result result-aux last seen short-circuit-tag)
       `(,(intern "SPR!") (&rest args)
          (setf ,result (apply #'spr ,result args)))))
 
-  (defmacro looping (&body body)
-    "Run `body` in an environment where the symbols COLLECT!, APPEND!, ADJOIN!,
-PUSH!, SUM!, MULTIPLY!, COUNT!, MINIMIZE!, MAXIMIZE!, ALWAYS!, NEVER!, THEREIS!, and SPR! are
-bound to functions that can be used to collect / append, sum, multiply, count,
-minimize or maximize things respectively.
+  (defun %expand-gethash!-into-macro (result)
+    "Return the MACROLET binding of GETHASH!, which expands into a GETHASH of
+the hash table bound to `result`"
+    `(,(intern "GETHASH!") (key &optional default)
+       (list 'gethash key ',result default)))
 
-Mixed usage of COLLECT!/APPEND!/ADJOIN!, SUM!, MULTIPLY!, COUNT!, MINIMIZE! and
-MAXIMIZE! is not supported.
+  (defmacro looping (&body body)
+    "Run `body` with the accumulation operators below locally bound, and return
+the result they accumulate.  The values of the forms of `body` are discarded.
+
+Operators, each with the initial value of the result:
+
+  (COLLECT! item)                                          Initial value: NIL
+    Add `item` at the end of the result list.
+
+  (APPEND! list)                                           Initial value: NIL
+    Add the elements of `list` at the end of the result list.  `list` is
+    copied, never modified.  Returns `list`.
+
+  (ADJOIN! item &key (test 'equal) key)                    Initial value: NIL
+    Add `item` at the front of the result list unless it is already a
+    member, as by ADJOIN.  The default test is EQUAL, not ADJOIN's EQL.  The
+    result lists the items in reverse order of first occurrence.
+
+  (PUSH! item)                                             Initial value: NIL
+    Add `item` at the front of the result list, so the result lists the
+    items in reverse order.
+
+  (SUM! number)                                              Initial value: 0
+  (MULTIPLY! number)                                         Initial value: 1
+    Add `number` to, or multiply it into, the result.
+
+  (COUNT! form)                                              Initial value: 0
+    Add 1 to the result when `form` is non-NIL.
+
+  (MINIMIZE! item &key (predicate '<) (key 'identity))     Initial value: NIL
+  (MAXIMIZE! item &key (predicate '>) (key 'identity))     Initial value: NIL
+    Make `item` the result when it is the first item, or when
+    (FUNCALL predicate (FUNCALL key item) best-key) is true.  The result is
+    the item, not its key; with the default predicates the earliest item
+    wins ties.  If never called, the result is NIL, which cannot be told
+    from a best item that is NIL.
+
+  (ALWAYS! form)                                             Initial value: T
+    When `form` is NIL, return NIL from LOOPING at once.
+
+  (NEVER! form)                                              Initial value: T
+    When `form` is non-NIL, return NIL from LOOPING at once.
+
+  (THEREIS! form)                                          Initial value: NIL
+    When `form` is non-NIL, return it from LOOPING at once.
+
+  (SPR! &rest args)                                       Initial value: \"\"
+    Append the printed representation of each of `args`, as by PRINC, to the
+    result string.
+
+  (GETHASH! key &optional default)           Initial value: (MAKE-HASH-TABLE)
+    A local macro, not a function: (GETHASH! key default) is
+    (GETHASH key table default), where `table` is the result.  It is a
+    place, so SETF, INCF, PUSH, PUSHNEW, etc. all work on it, and it returns
+    both values of GETHASH.  The table's test is EQL, as with
+    MAKE-HASH-TABLE; to pass other arguments, make the first form of `body`
+    a :HASH-TABLE clause, whose arguments are evaluated:
+
+      (looping (:hash-table :test 'equal :size 100) ...)
+
+    The clause is permitted only when `body` references GETHASH!.
+
+COLLECT! and APPEND! may be used together; every other operator must be the
+only one in `body`.  Combining others signals an error at macroexpansion
+time.
+
+`body` must reference at least one operator, or LOOPING signals an error at
+macroexpansion time.  Only `body` itself is examined: references inside
+nested LOOPING forms, or produced by macro expansion, do not count.
 
 Examples:
 
@@ -1257,19 +1366,41 @@ Examples:
       (sum! i)
       (count! (oddp i))))
   ;; Signals an ERROR: Cannot use COUNT! together with SUM!
+
+  (looping (:hash-table :test 'equal)
+    (dolist (word '(\"a\" \"b\" \"a\"))
+      (incf (gethash! word 0))))
+  =>
+  #<HASH-TABLE :TEST EQUAL :COUNT 2> ; \"a\" => 2, \"b\" => 1
   "
-    (let1 keywords (remove-duplicates (%extract-reduce-keywords body))
+    (let* ((hash-table-clause (and (consp (first body))
+                                   (eq (car (first body)) :hash-table)
+                                   (pop body)))
+           (keywords (remove-duplicates (%extract-reduce-keywords body))))
+      (unless keywords
+        (error "LOOPING body references none of ~{~A~^, ~}; ~
+                nested LOOPING forms and macro expansions are not examined."
+               *looping-reduce-keywords*))
       (%assert-compatible-reduce-keywords keywords)
-      (with-gensyms (short-circuit-tag result result-aux last)
-        (let1 labels (mapcar (lambda (k) (%expand-keyword-into-label k result result-aux last short-circuit-tag)) keywords)
-          `(let* ((,result ,(%initialize-result keywords))
+      (when (and hash-table-clause (not (eq (car keywords) 'gethash!)))
+        (error "LOOPING clause ~S requires GETHASH!, but body references ~A."
+               hash-table-clause (car keywords)))
+      (with-gensyms (short-circuit-tag result result-aux last seen)
+        (let* ((labels (mapcar (lambda (k) (%expand-keyword-into-label k result result-aux last seen short-circuit-tag))
+                               (remove 'gethash! keywords)))
+               (form `(labels (,@labels)
+                        (catch ',short-circuit-tag
+                          ,@body
+                          ,result))))
+          (when (member 'gethash! keywords)
+            (setf form `(macrolet (,(%expand-gethash!-into-macro result))
+                          ,form)))
+          `(let* ((,result ,(%initialize-result keywords (rest hash-table-clause)))
                   (,result-aux nil)
-                  (,last nil))
-             (declare (ignorable ,result-aux ,last))
-             (labels (,@labels)
-               (catch ',short-circuit-tag
-                 ,@body
-                 ,result)))))))
+                  (,last nil)
+                  (,seen nil))
+             (declare (ignorable ,result-aux ,last ,seen))
+             ,form)))))
   
 
   (defun make-keyword (name)
@@ -1422,7 +1553,7 @@ Notes:
   (defmacro pmx (form)
     "MACROEXPAND-1 `form` and then PRETTY-PRINT it.
 
-The macro utlimately expands into `form`; this makes it particularly convenient
+The macro ultimately expands into `form`; this makes it particularly convenient
 to wrap an expression with this macro, and see what the expression expands to
 without altering the original behavior.
 "
@@ -1483,18 +1614,26 @@ https://weblog.jamisbuck.org/2006/10/27/mining-activesupport-object-returning.ht
   (defmacro psx (form)
     "PRETTY-PRINT `form`.
 
-The macro utlimately expands into `form`; this makes it particularly convenient
+The macro ultimately expands into `form`; this makes it particularly convenient
 to wrap a reader macro expression with this macro, and see what it expands to
 without altering the original behavior.
 
 Examples:
 
 > (psx [oddp _])
-; (LAMBDA (&OPTIONAL _) (DECLARE (IGNORABLE _)) (ODDP _))
-#<FUNCTION (LAMBDA (&OPTIONAL _)) {B800F9678B}>
+; (LAMBDA (&OPTIONAL %1 &REST %&)
+;   (DECLARE (IGNORABLE %1 %&))
+;   (LET ((% %1) (_ %1))
+;     (DECLARE (IGNORABLE % _))
+;     (ODDP _)))
+#<FUNCTION (LAMBDA (&OPTIONAL %1 &REST %&)) {B800F9678B}>
 
 > (mapcar (psx [oddp _]) (list 1 2 3))
-; (LAMBDA (&OPTIONAL _) (DECLARE (IGNORABLE _)) (ODDP _))
+; (LAMBDA (&OPTIONAL %1 &REST %&)
+;   (DECLARE (IGNORABLE %1 %&))
+;   (LET ((% %1) (_ %1))
+;     (DECLARE (IGNORABLE % _))
+;     (ODDP _)))
 (T NIL T)
 "
     `(progn
@@ -1619,11 +1758,6 @@ sequence."
                do (rotatef (elt sequence i)
                            (elt sequence (+ i (random (- end i)))))))))
     sequence)
-  
-
-  (defun spr (&rest args)
-    "Print `args` into a string, and return it."
-    (format nil "~{~A~}" args))
   
 
   (defun sprn (&rest args)
@@ -1806,31 +1940,41 @@ UNDEFVAR"
        ,@body))
   
 
-  (macrolet
-      ((define-until-predicate (name predicate doc)
-         `(defmacro ,name (expression &body body)
-            ,doc
-            (with-gensyms (prev curr)
-              `(let ((,prev ,expression)
-                     (,curr nil))
-                 (loop
-                   ,@body
-                   (setf ,curr ,expression)
-                   (when (,',predicate ,prev ,curr)
-                     (return ,curr))
-                   (setf ,prev ,curr)))))))
+  (defmacro until-changed (expression &body body)
+    "Executes `body` repeatedly until `expression` evaluates to a value that is
+not equivalent under `test` (EQL by default) to its initial value, and returns
+that new value.  `expression` is evaluated once before the first iteration, and
+once after each execution of `body`; `body` therefore always runs at least
+once.
 
-    (define-until-predicate until-eq eq
-      "Executes `body` until consecutive evaluations of `expression` are `eq`, returning the final value.")
+The test is specified by placing `:test` and a function designator in front of
+`body`.
 
-    (define-until-predicate until-eql eql
-      "Executes `body` until consecutive evaluations of `expression` are `eql`, returning the final value.")
+Note: the initial value is retained by reference, not copied.  If `expression`
+returns the same object on every evaluation, and `body` mutates it in place,
+the loop never terminates.
 
-    (define-until-predicate until-equal equal
-      "Executes `body` until consecutive evaluations of `expression` are `equal`, returning the final value.")
+Examples:
 
-    (define-until-predicate until-equalp equalp
-      "Executes `body` until consecutive evaluations of `expression` are `equalp`, returning the final value."))
+    (until-changed (position-of player)
+      (advance-clock))
+
+    (until-changed (current-state machine) :test #'equal
+      (step-machine machine))
+"
+    (let ((test '#'eql))
+      (when (eq (first body) :test)
+        (setf test (second body)
+              body (cddr body)))
+      (with-gensyms (test$ initial current)
+        `(let* ((,test$ ,test)
+                (,initial ,expression)
+                (,current nil))
+           (loop
+             (progn ,@body)
+             (setf ,current ,expression)
+             (unless (funcall ,test$ ,initial ,current)
+               (return ,current)))))))
   
 
   (defun void (&rest args)
@@ -1907,30 +2051,48 @@ PROGN."
   
 
   (defmacro when-not-seen ((seen &rest key-parts) &body body)
-   "Runs `body` if the LIST `key` created via `key-parts` is not found
-inside `seen`.
+   "Runs `body` if `key` is not found inside the hash table `seen`.
 
-If `body` runs, a new entry is added to `seen` to associate `cost` with `key`.
+`key` is the value of `key-parts` when exactly one is given, otherwise a LIST
+of the values of all `key-parts` (in which case `seen` needs an EQUAL or
+EQUALP test).
+
+If `body` runs, a new entry is added to `seen` to mark `key` as seen.
 
 Notes:
 - Inside `body`, the function FORGET can be used to remove the current key from `seen`.
-- `body` is wrapped inside a BLOCK named WHEN-NOT-SEEN-OR-BETTER.
+- `body` is wrapped inside a BLOCK named WHEN-NOT-SEEN.
 "
-   (let ((key (if (= (length key-parts) 1) (car key-parts) `(list ,@key-parts))))
-     (with-gensyms (seen$ key$ existing-value)
+   (let ((key (if (= (length key-parts) 1) (car key-parts) `(list ,@key-parts)))
+         (forget (intern "FORGET")))
+     (with-gensyms (seen$ key$)
        `(let* ((,seen$ ,seen)
-               (,key$ ,key)
-               (,existing-value (gethash ,key$ ,seen$)))
-          (flet ((,(intern "FORGET") () (remhash ,key$ ,seen$)))
-            (when (null ,existing-value)
+               (,key$ ,key))
+          (flet ((,forget () (remhash ,key$ ,seen$)))
+            (declare (ignorable #',forget))
+            (unless (nth-value 1 (gethash ,key$ ,seen$))
               (setf (gethash ,key$ ,seen$) t)
               (block when-not-seen
                 ,@body)))))))
   
 
   (defmacro when-not-seen-or-better ((seen betterp cost &rest key-parts) &body body)
-   "Runs `body` if the LIST `key` created via `key-parts` is not found
-inside `seen` or if `cost` is `betterp` the value found.
+   "Runs `body` if `key` is not found inside the hash table `seen`, or if
+`cost` is `betterp` than the cost found there.
+
+`key` is the value of `key-parts` when exactly one is given, otherwise a LIST
+of the values of all `key-parts` (in which case `seen` needs an EQUAL or
+EQUALP test).
+
+`betterp` is called as (`betterp` new-cost old-cost).  A bare symbol is taken
+as a function name and is not evaluated, so `<` and `#'<` are equivalent; any
+other form is evaluated to produce the function, e.g. `(lambda (a b) ...)` or
+`(complement #'>=)`.  A function held in a variable must be wrapped in
+a non-symbol form, such as `(identity fn)`, because a bare `fn` is taken as
+a function name.
+
+`seen`, `betterp`, `cost` and `key-parts` are evaluated once each, in that
+order.
 
 If `body` runs, a new entry is added to `seen` to associate `cost` with `key`.
 
@@ -1941,48 +2103,28 @@ Notes:
 - Inside `body`, the function FORGET can be used to remove the current key from `seen`.
 - `body` is wrapped inside a BLOCK named WHEN-NOT-SEEN-OR-BETTER.
 "
-   (let ((key (if (= (length key-parts) 1) (car key-parts) `(list ,@key-parts))))
-     (with-gensyms (seen$ key$ existing-value)
+   (let ((key (if (= (length key-parts) 1) (car key-parts) `(list ,@key-parts)))
+         (betterp (if (symbolp betterp) `(function ,betterp) betterp))
+         (forget (intern "FORGET")))
+     (with-gensyms (seen$ betterp$ cost$ key$ existing-value existsp)
        `(let* ((,seen$ ,seen)
-               (,key$ ,key)
-               (,existing-value (gethash ,key$ ,seen$)))
-          (flet ((,(intern "FORGET") () (remhash ,key$ ,seen$)))
-            (when (or (null ,existing-value)
-                      (funcall #',betterp ,cost ,existing-value))
-              (setf (gethash ,key$ ,seen$) ,cost)
-              (block when-not-seen-or-better
-                ,@body)))))))
+               (,betterp$ ,betterp)
+               (,cost$ ,cost)
+               (,key$ ,key))
+          (flet ((,forget () (remhash ,key$ ,seen$)))
+            (declare (ignorable #',forget))
+            (multiple-value-bind (,existing-value ,existsp) (gethash ,key$ ,seen$)
+              (when (or (not ,existsp)
+                        (funcall ,betterp$ ,cost$ ,existing-value))
+                (setf (gethash ,key$ ,seen$) ,cost$)
+                (block when-not-seen-or-better
+                  ,@body))))))))
   
 
   (defmacro while (expression &body body)
     "Executes `body` while `expression` is true."
     `(loop while ,expression do
        ,@body))
-  
-
-  (macrolet
-      ((define-while-predicate (name predicate doc)
-         `(defmacro ,name (expression &body body)
-            ,doc
-            (with-gensyms (initial curr)
-              `(let* ((,initial ,expression)
-                      (,curr ,initial))
-                 (loop while (,',predicate ,initial ,curr)
-                       do ,@body
-                          (setf ,curr ,expression)
-                       finally (return ,curr)))))))
-
-    (define-while-predicate while-eq eq
-      "Executes `body` while `expression` remains `eq` to its initial value, returning the new value.")
-
-    (define-while-predicate while-eql eql
-      "Executes `body` while `expression` remains `eql` to its initial value, returning the new value.")
-
-    (define-while-predicate while-equal equal
-      "Executes `body` while `expression` remains `equal` to its initial value, returning the new value.")
-
-    (define-while-predicate while-equalp equalp
-      "Executes `body` while `expression` remains `equalp` to its initial value, returning the new value."))
   
   (abbr while-not until)
 
@@ -2138,10 +2280,8 @@ Examples:
             recursively removef repeat retriable shuffle spr sprn sprs
             string-ends-with-p string-starts-with-p subdivide subseq- symb take
             undefclass undefconstant undefmacro undefmethod undefpackage
-            undefparameter undefun undefvar until until-eq until-eql
-            until-equal until-equalp value-at void when-let when-let* when-not
-            when-not-seen when-not-seen-or-better while while-eq while-eql
-            while-equal while-equalp while-not with-gensyms with-unique-names
-            xor zapf ~> ~>>)))
+            undefparameter undefun undefvar until until-changed value-at void
+            when-let when-let* when-not when-not-seen when-not-seen-or-better
+            while while-not with-gensyms with-unique-names xor zapf ~> ~>>)))
 
 ;;;; END OF quickutils.lisp ;;;;
