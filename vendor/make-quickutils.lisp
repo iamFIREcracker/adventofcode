@@ -100,6 +100,7 @@
                :undefun
                :undefvar
                :until
+               :until-eq
                :value-at
                :void
                :when-let
@@ -107,6 +108,7 @@
                :when-not-seen
                :when-not-seen-or-better
                :while
+               :while-eq
                :while-not
                :with-gensyms
                :xor

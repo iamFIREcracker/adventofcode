@@ -30,6 +30,20 @@ Examples:
          (declare (ignorable ,arg0% ,arg0_))
          ,body))))
 
+(defun tilde-reader (stream sub-char numarg)
+  "#~foo.bar => (bar foo)"
+  (declare (ignore sub-char numarg))
+  (let ((following (read stream)))
+    (if (position #\. (string following))
+        (let ((parts (split-sequence:split-sequence #\. (string following))))
+          (reduce (lambda (acc cur) (list (intern cur) acc)) (cdr parts) :initial-value (intern (car parts))))
+        following)))
+
+#+#:excluded (with-input-from-string (s "foo.car")
+               (tilde-reader s #\~))
+#+#:excluded (with-input-from-string (s "(list :~>)")
+               (tilde-reader s #\~))
+
 (defun read-until-dot (stream)
   (with-output-to-string (s)
     (loop for char = (peek-char nil stream nil nil)
@@ -45,7 +59,7 @@ Examples:
   ;; Only process if next char is a valid symbol start
   (when (not (alphanumericp (peek-char nil stream nil nil)))
     (let ((*readtable* (copy-readtable)))
-      (set-macro-character #\~ nil)
+      (set-syntax-from-char #\~ #\~ *readtable* (copy-readtable nil))
       (unread-char char stream)
       (return-from parse-dot-chain (values (read stream t nil t)))))
 
@@ -62,6 +76,7 @@ Examples:
   (loop :while (read-line stream nil nil))
   (values))
 
+
 #+#:excluded (get-dispatch-macro-character #\# #\~)
 ;; https://stackoverflow.com/questions/30699851/what-does-the-non-terminating-p-argument-of-set-macro-character-do
 (named-readtables:defreadtable :mlutils-syntax
@@ -71,6 +86,7 @@ Examples:
   (:macro-char #\[ #'opening-braket-reader t)
   (:macro-char #\] (get-macro-character (char ")" 0)))
   (:macro-char #\~ 'parse-dot-chain t)
+  (:dispatch-macro-char #\# #\~ #'tilde-reader)
   (:dispatch-macro-char #\# #\; #'sharp-semicolon-reader)
   #+#:excluded (:macro-char #\" #'pythonic-string-reader::read-multiline-string t)
   )

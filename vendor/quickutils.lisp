@@ -2,7 +2,7 @@
 ;;;; See http://quickutil.org for details.
 
 ;;;; To regenerate:
-;;;; (qtlc:save-utils-as "quickutils.lisp" :utilities '(:@ :AAND :AIF :ALIST :ALIST-KEYS :ALIST-VALUES :APPENDF :APROG1 :ASSOC-VALUE :AWHEN :BND* :BND1 :CONTINUABLE :COPY-ARRAY :COPY-HASH-TABLE :DBG :DBGL :DEFACCESSOR :DIGITS :DIVF :DOALIST :DOESEQ :DOESUBLISTS :DOHASH :DOHASHK :DOHASHV :DOLISTS :DORANGE :DORANGEI :DOSEQ :DOSEQS :DOSUBLISTS :ENUMERATE :FLATTEN :FN :HASH-TABLE-ALIST :HASH-TABLE-KEY-EXISTS-P :HASH-TABLE-KEYS :HASH-TABLE-VALUES :IF-LET :IF-NOT :IOTA :KEEP-IF :KEEP-IF-NOT :LAST-ELT :LET1 :LOOPING :MAKE-KEYWORD :MKLIST :MKSTR :MULF :NCYCLE :PARTITION-IF :PCASE :PLIST-KEYS :PLIST-VALUES :PMX :PR :PRN :PROG1-LET :PRS :PSX :RANDOM-ELT :RECURSIVELY :REMOVEF :REPEAT :RETRIABLE :SHUFFLE :SPR :SPRN :SPRS :STRING-ENDS-WITH-P :STRING-STARTS-WITH-P :SUBDIVIDE :SUBSEQ- :SYMB :TAKE :UNDEFCLASS :UNDEFCONSTANT :UNDEFMACRO :UNDEFMETHOD :UNDEFPACKAGE :UNDEFPARAMETER :UNDEFUN :UNDEFVAR :UNTIL :VALUE-AT :VOID :WHEN-LET :WHEN-NOT :WHEN-NOT-SEEN :WHEN-NOT-SEEN-OR-BETTER :WHILE :WHILE-NOT :WITH-GENSYMS :XOR :ZAPF :~> :~>>) :ensure-package T :package "AOC.QUICKUTILS")
+;;;; (qtlc:save-utils-as "quickutils.lisp" :utilities '(:@ :AAND :AIF :ALIST :ALIST-KEYS :ALIST-VALUES :APPENDF :APROG1 :ASSOC-VALUE :AWHEN :BND* :BND1 :CONTINUABLE :COPY-ARRAY :COPY-HASH-TABLE :DBG :DBGL :DEFACCESSOR :DIGITS :DIVF :DOALIST :DOESEQ :DOESUBLISTS :DOHASH :DOHASHK :DOHASHV :DOLISTS :DORANGE :DORANGEI :DOSEQ :DOSEQS :DOSUBLISTS :ENUMERATE :FLATTEN :FN :HASH-TABLE-ALIST :HASH-TABLE-KEY-EXISTS-P :HASH-TABLE-KEYS :HASH-TABLE-VALUES :IF-LET :IF-NOT :IOTA :KEEP-IF :KEEP-IF-NOT :LAST-ELT :LET1 :LOOPING :MAKE-KEYWORD :MKLIST :MKSTR :MULF :NCYCLE :PARTITION-IF :PCASE :PLIST-KEYS :PLIST-VALUES :PMX :PR :PRN :PROG1-LET :PRS :PSX :RANDOM-ELT :RECURSIVELY :REMOVEF :REPEAT :RETRIABLE :SHUFFLE :SPR :SPRN :SPRS :STRING-ENDS-WITH-P :STRING-STARTS-WITH-P :SUBDIVIDE :SUBSEQ- :SYMB :TAKE :UNDEFCLASS :UNDEFCONSTANT :UNDEFMACRO :UNDEFMETHOD :UNDEFPACKAGE :UNDEFPARAMETER :UNDEFUN :UNDEFVAR :UNTIL :UNTIL-EQ :VALUE-AT :VOID :WHEN-LET :WHEN-NOT :WHEN-NOT-SEEN :WHEN-NOT-SEEN-OR-BETTER :WHILE :WHILE-EQ :WHILE-NOT :WITH-GENSYMS :XOR :ZAPF :~> :~>>) :ensure-package T :package "AOC.QUICKUTILS")
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (unless (find-package "AOC.QUICKUTILS")
@@ -46,10 +46,11 @@
                                          :UNDEFCONSTANT :UNDEFMACRO
                                          :UNDEFMETHOD :UNDEFPACKAGE
                                          :UNDEFPARAMETER :UNDEFUN :UNDEFVAR
-                                         :UNTIL :VOID :WHEN-LET :WHEN-NOT
-                                         :WHEN-NOT-SEEN
+                                         :UNTIL :UNTIL-EQ :VOID :WHEN-LET
+                                         :WHEN-NOT :WHEN-NOT-SEEN
                                          :WHEN-NOT-SEEN-OR-BETTER :WHILE
-                                         :WHILE-NOT :XOR :ZAPF :~> :~>>))))
+                                         :WHILE-EQ :WHILE-NOT :XOR :ZAPF :~>
+                                         :~>>))))
 
   (deftype string-designator ()
     "A string designator type. A string designator is either a string, a symbol,
@@ -422,10 +423,11 @@ Returns the first arg."
   (defmacro dbgl (&rest args)
     "Print `args`, labeled, separated by a newline, and followed by a final
 newline.  Returns the last arg. labeled and readably."
-    `(prog1
-       (progn ,@(mapcar (lambda (arg) `(dbg ',arg ,arg)) args))
+    `(progn
+       ,@(mapcar (lambda (arg) `(dbg ',arg ,arg)) args)
        (terpri)
-       (finish-output)))
+       (finish-output)
+       (values)))
   
 
   (defun parse-body (body &key documentation whole)
@@ -1804,6 +1806,33 @@ UNDEFVAR"
        ,@body))
   
 
+  (macrolet
+      ((define-until-predicate (name predicate doc)
+         `(defmacro ,name (expression &body body)
+            ,doc
+            (with-gensyms (prev curr)
+              `(let ((,prev ,expression)
+                     (,curr nil))
+                 (loop
+                   ,@body
+                   (setf ,curr ,expression)
+                   (when (,',predicate ,prev ,curr)
+                     (return ,curr))
+                   (setf ,prev ,curr)))))))
+
+    (define-until-predicate until-eq eq
+      "Executes `body` until consecutive evaluations of `expression` are `eq`, returning the final value.")
+
+    (define-until-predicate until-eql eql
+      "Executes `body` until consecutive evaluations of `expression` are `eql`, returning the final value.")
+
+    (define-until-predicate until-equal equal
+      "Executes `body` until consecutive evaluations of `expression` are `equal`, returning the final value.")
+
+    (define-until-predicate until-equalp equalp
+      "Executes `body` until consecutive evaluations of `expression` are `equalp`, returning the final value."))
+  
+
   (defun void (&rest args)
     "Do absolutely nothing, and return absolutely nothing."
     (declare (ignore args))
@@ -1929,6 +1958,31 @@ Notes:
     "Executes `body` while `expression` is true."
     `(loop while ,expression do
        ,@body))
+  
+
+  (macrolet
+      ((define-while-predicate (name predicate doc)
+         `(defmacro ,name (expression &body body)
+            ,doc
+            (with-gensyms (initial curr)
+              `(let* ((,initial ,expression)
+                      (,curr ,initial))
+                 (loop while (,',predicate ,initial ,curr)
+                       do ,@body
+                          (setf ,curr ,expression)
+                       finally (return ,curr)))))))
+
+    (define-while-predicate while-eq eq
+      "Executes `body` while `expression` remains `eq` to its initial value, returning the new value.")
+
+    (define-while-predicate while-eql eql
+      "Executes `body` while `expression` remains `eql` to its initial value, returning the new value.")
+
+    (define-while-predicate while-equal equal
+      "Executes `body` while `expression` remains `equal` to its initial value, returning the new value.")
+
+    (define-while-predicate while-equalp equalp
+      "Executes `body` while `expression` remains `equalp` to its initial value, returning the new value."))
   
   (abbr while-not until)
 
@@ -2084,8 +2138,10 @@ Examples:
             recursively removef repeat retriable shuffle spr sprn sprs
             string-ends-with-p string-starts-with-p subdivide subseq- symb take
             undefclass undefconstant undefmacro undefmethod undefpackage
-            undefparameter undefun undefvar until value-at void when-let
-            when-let* when-not when-not-seen when-not-seen-or-better while
-            while-not with-gensyms with-unique-names xor zapf ~> ~>>)))
+            undefparameter undefun undefvar until until-eq until-eql
+            until-equal until-equalp value-at void when-let when-let* when-not
+            when-not-seen when-not-seen-or-better while while-eq while-eql
+            while-equal while-equalp while-not with-gensyms with-unique-names
+            xor zapf ~> ~>>)))
 
 ;;;; END OF quickutils.lisp ;;;;
