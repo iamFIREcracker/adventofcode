@@ -2,7 +2,7 @@
 ;;;; See http://quickutil.org for details.
 
 ;;;; To regenerate:
-;;;; (qtlc:save-utils-as "quickutils.lisp" :utilities '(:@ :AAND :AIF :ALIST :ALIST-KEYS :ALIST-VALUES :APPENDF :APROG1 :ASSOC-VALUE :AWHEN :BND* :BND1 :CONTINUABLE :COPY-ARRAY :COPY-HASH-TABLE :DBG :DBGL :DEFACCESSOR :DIGITS :DIVF :DOALIST :DOESEQ :DOESUBLISTS :DOHASH :DOHASHK :DOHASHV :DOLISTS :DORANGE :DORANGEI :DOSEQ :DOSEQS :DOSUBLISTS :ENUMERATE :FLATTEN :FN :HASH-TABLE-ALIST :HASH-TABLE-KEY-EXISTS-P :HASH-TABLE-KEYS :HASH-TABLE-VALUES :IF-LET :IF-NOT :IOTA :KEEP-IF :KEEP-IF-NOT :LAST-ELT :LET1 :LOOPING :MAKE-KEYWORD :MEMOIZING :MKLIST :MKSTR :MULF :NCYCLE :PARTITION-IF :PCASE :PLIST-KEYS :PLIST-VALUES :PMX :PR :PRN :PROG1-LET :PRS :PSX :RANDOM-ELT :RECURSIVELY :REMOVEF :REPEAT :RETRIABLE :SHUFFLE :SPR :SPRN :SPRS :STRING-ENDS-WITH-P :STRING-STARTS-WITH-P :SUBDIVIDE :SUBSEQ- :SYMB :TAKE :UNDEFCLASS :UNDEFCONSTANT :UNDEFMACRO :UNDEFMETHOD :UNDEFPACKAGE :UNDEFPARAMETER :UNDEFUN :UNDEFVAR :UNTIL :UNTIL-CHANGED :VALUE-AT :VOID :WHEN-LET :WHEN-NOT :WHEN-NOT-SEEN :WHEN-NOT-SEEN-OR-BETTER :WHILE :WHILE-NOT :WITH-GENSYMS :XOR :ZAPF :~> :~>>) :ensure-package T :package "AOC.QUICKUTILS")
+;;;; (qtlc:save-utils-as "quickutils.lisp" :utilities '(:@ :AAND :AIF :ALIST :ALIST-KEYS :ALIST-VALUES :APPENDF :APROG1 :ARRAY-ORIENTATIONS :ASSOC-VALUE :AWHEN :BND* :BND1 :CONTENTS-ARRAY :CONTINUABLE :COPY-ARRAY :COPY-HASH-TABLE :DBG :DBGL :DEFACCESSOR :DIGITS :DIVF :DOALIST :DOESEQ :DOESUBLISTS :DOGRID :DOHASH :DOHASHK :DOHASHV :DOLISTS :DORANGE :DORANGEI :DOSEQ :DOSEQS :DOSUBLISTS :ENUMERATE :FLATTEN :FN :HASH-TABLE-ALIST :HASH-TABLE-KEY-EXISTS-P :HASH-TABLE-KEYS :HASH-TABLE-VALUES :IF-LET :IF-NOT :IOTA :KEEP-IF :KEEP-IF-NOT :LAST-ELT :LEXICOGRAPHIC-PREDICATE :LET1 :LOOPING :MAKE-KEYWORD :MEMOIZING :MKLIST :MKSTR :MULF :NCYCLE :PARTITION-IF :PCASE :PLIST-KEYS :PLIST-VALUES :PMX :PR :PRN :PROG1-LET :PRS :PSX :RANDOM-ELT :RECURSIVELY :REMOVEF :REPEAT :RETRIABLE :ROTATE-ARRAY-CLOCKWISE :SHUFFLE :SPR :SPRN :SPRS :STRING-ENDS-WITH-P :STRING-STARTS-WITH-P :SUBDIVIDE :SUBSEQ- :SYMB :TAKE :UNDEFCLASS :UNDEFCONSTANT :UNDEFMACRO :UNDEFMETHOD :UNDEFPACKAGE :UNDEFPARAMETER :UNDEFUN :UNDEFVAR :UNTIL :UNTIL-CHANGED :UNTIL-STABLE :VALUE-AT :VOID :WHEN-LET :WHEN-NOT :WHEN-NOT-SEEN :WHEN-NOT-SEEN-OR-BETTER :WHILE :WHILE-NOT :WITH-GENSYMS :XOR :ZAPF :~> :~>>) :ensure-package T :package "AOC.QUICKUTILS")
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (unless (find-package "AOC.QUICKUTILS")
@@ -16,15 +16,19 @@
   (setf *utilities* (union *utilities* '(:STRING-DESIGNATOR :WITH-GENSYMS
                                          :ASSOC-VALUE :VALUE-AT :@ :LET1 :AIF
                                          :AAND :ALIST :ALIST-KEYS :ALIST-VALUES
-                                         :APPENDF :APROG1 :AWHEN :BND* :BND1
-                                         :CONTINUABLE :COPY-ARRAY
-                                         :COPY-HASH-TABLE :DBG :DBGL
-                                         :PARSE-BODY :DEFACCESSOR :DIGITS :DIVF
-                                         :MAKE-GENSYM-LIST :ONCE-ONLY :DOALIST
-                                         :DOESEQ :DOESUBLISTS :DOHASH :DOHASHK
-                                         :DOHASHV :DOLISTS :DORANGE :DORANGEI
-                                         :DOSEQ :DOSEQS :DOSUBLISTS :ENUMERATE
-                                         :FLATTEN :FN :HASH-TABLE-ALIST
+                                         :APPENDF :APROG1
+                                         :ROTATE-ARRAY-CLOCKWISE
+                                         :REVERSE-ARRAY-COLUMN-ORDER
+                                         :ARRAY-ORIENTATIONS :AWHEN :BND* :BND1
+                                         :CONTENTS-ARRAY :CONTINUABLE
+                                         :COPY-ARRAY :COPY-HASH-TABLE :DBG
+                                         :DBGL :PARSE-BODY :DEFACCESSOR :DIGITS
+                                         :DIVF :MAKE-GENSYM-LIST :ONCE-ONLY
+                                         :DOALIST :DOESEQ :DOESUBLISTS :DOGRID
+                                         :DOHASH :DOHASHK :DOHASHV :DOLISTS
+                                         :DORANGE :DORANGEI :DOSEQ :DOSEQS
+                                         :DOSUBLISTS :ENUMERATE :FLATTEN :FN
+                                         :HASH-TABLE-ALIST
                                          :HASH-TABLE-KEY-EXISTS-P :MAPHASH-KEYS
                                          :HASH-TABLE-KEYS :MAPHASH-VALUES
                                          :HASH-TABLE-VALUES :IF-LET :IF-NOT
@@ -33,21 +37,23 @@
                                          :CIRCULAR-LIST
                                          :PROPER-LIST-LENGTH/LAST-CAR
                                          :PROPER-LIST-P :PROPER-LIST
-                                         :PROPER-SEQUENCE :LAST-ELT :SPR
-                                         :LOOPING :MAKE-KEYWORD :MEMOIZING
-                                         :MKLIST :MKSTR :MULF :NCYCLE
-                                         :PARTITION-IF :PCASE :PLIST-KEYS
-                                         :PLIST-VALUES :PMX :PR :PRN :PROG1-LET
-                                         :PRS :PSX :RANDOM-ELT :RECURSIVELY
-                                         :REMOVEF :REPEAT :RETRIABLE :SHUFFLE
-                                         :SPRN :SPRS :STRING-ENDS-WITH-P
+                                         :PROPER-SEQUENCE :LAST-ELT
+                                         :LEXICOGRAPHIC-PREDICATE :SPR :LOOPING
+                                         :MAKE-KEYWORD :MEMOIZING :MKLIST
+                                         :MKSTR :MULF :NCYCLE :PARTITION-IF
+                                         :PCASE :PLIST-KEYS :PLIST-VALUES :PMX
+                                         :PR :PRN :PROG1-LET :PRS :PSX
+                                         :RANDOM-ELT :RECURSIVELY :REMOVEF
+                                         :REPEAT :RETRIABLE :SHUFFLE :SPRN
+                                         :SPRS :STRING-ENDS-WITH-P
                                          :STRING-STARTS-WITH-P :SUBDIVIDE
                                          :SUBSEQ- :SYMB :TAKE :UNDEFCLASS
                                          :UNDEFCONSTANT :UNDEFMACRO
                                          :UNDEFMETHOD :UNDEFPACKAGE
                                          :UNDEFPARAMETER :UNDEFUN :UNDEFVAR
-                                         :UNTIL :UNTIL-CHANGED :VOID :WHEN-LET
-                                         :WHEN-NOT :WHEN-NOT-SEEN
+                                         :UNTIL :UNTIL-CHANGED :UNTIL-STABLE
+                                         :VOID :WHEN-LET :WHEN-NOT
+                                         :WHEN-NOT-SEEN
                                          :WHEN-NOT-SEEN-OR-BETTER :WHILE
                                          :WHILE-NOT :XOR :ZAPF :~> :~>>))))
 
@@ -252,6 +258,84 @@ https://weblog.jamisbuck.org/2006/10/27/mining-activesupport-object-returning.ht
            ,it))))
   
 
+  (defun rotate-array-clockwise (array &optional (turns 1))
+    "Return a fresh array holding the elements of `array`, an array of rank
+2, rotated `turns` quarter turns clockwise.  `turns` is an integer, taken
+modulo 4; a negative `turns` rotates counter-clockwise.  An array of
+dimensions (ROWS COLS) becomes one of dimensions (COLS ROWS) when `turns` is
+odd.
+
+The result is a simple array with the same element type as `array`, and it
+is a fresh copy even when `turns` is a multiple of 4.  Signal a TYPE-ERROR
+if `array` is not an array of rank 2, or `turns` is not an integer.
+
+    (rotate-array-clockwise #2A((1 2 3) (4 5 6)))
+    => #2A((4 1) (5 2) (6 3))
+
+    (rotate-array-clockwise #2A((1 2 3) (4 5 6)) -1)
+    => #2A((3 6) (2 5) (1 4))"
+    (check-type array (array * (* *)))
+    (check-type turns integer)
+    (destructuring-bind (rows cols) (array-dimensions array)
+      (let* ((turns (mod turns 4))
+             (result (make-array (if (evenp turns)
+                                     (list rows cols)
+                                     (list cols rows))
+                                 :element-type (array-element-type array))))
+        (dotimes (row rows result)
+          (dotimes (col cols)
+            (let ((element (aref array row col)))
+              (ecase turns
+                (0 (setf (aref result row col) element))
+                (1 (setf (aref result col (- rows 1 row)) element))
+                (2 (setf (aref result (- rows 1 row) (- cols 1 col)) element))
+                (3 (setf (aref result (- cols 1 col) row) element)))))))))
+  
+
+  (defun reverse-array-column-order (array)
+    "Return a fresh array holding the elements of `array`, an array of rank
+2, with the order of its columns reversed: column J of `array` becomes
+column COLS-1-J of the result, where COLS is the number of columns.  The
+rows keep their order, and so do the elements within each column; the
+result is the left-right mirror image of `array`.
+
+The result is a simple array with the same dimensions and element type as
+`array`.  Signal a TYPE-ERROR if `array` is not an array of rank 2.
+
+    (reverse-array-column-order #2A((1 2 3) (4 5 6)))
+    => #2A((3 2 1) (6 5 4))"
+    (check-type array (array * (* *)))
+    (destructuring-bind (rows cols) (array-dimensions array)
+      (let ((result (make-array (list rows cols)
+                                :element-type (array-element-type array))))
+        (dotimes (row rows result)
+          (dotimes (col cols)
+            (setf (aref result row (- cols 1 col))
+                  (aref array row col)))))))
+  
+
+  (defun array-orientations (array)
+    "Return a list of the eight orientations of `array`, an array of rank 2:
+the four rotations and the four reflections of the square.  Each is a fresh
+array, in this order: `array` rotated 0, 1, 2 and 3 quarter turns
+clockwise, then the same four with their column order reversed.  The first
+element is therefore a copy of `array`.
+
+The list always holds eight arrays: when `array` is symmetric, some of them
+are EQUALP to each other.  When `array` is not square, the arrays alternate
+between the dimensions (ROWS COLS) and (COLS ROWS).  Each has the element
+type of `array`.  Signal a TYPE-ERROR if `array` is not an array of rank 2.
+
+    (array-orientations #2A((1 2) (3 4)))
+    => (#2A((1 2) (3 4)) #2A((3 1) (4 2)) #2A((4 3) (2 1)) #2A((2 4) (1 3))
+        #2A((2 1) (4 3)) #2A((1 3) (2 4)) #2A((3 4) (1 2)) #2A((4 2) (3 1)))"
+    (check-type array (array * (* *)))
+    (let ((rotations (loop :for turns :below 4
+                           :collect (rotate-array-clockwise array turns))))
+      (append rotations
+              (mapcar #'reverse-array-column-order rotations))))
+  
+
   (defmacro awhen (test &body body)
     "Like WHEN, except binds the result of `test` to IT (via LET) for the scope of `body`."
     (awhen-expand test body))
@@ -336,6 +420,47 @@ BND* will expand to a DESTRUCTURING-BIND call:
     "BND1 is to BND* like LET1 is to LET*."
     `(bnd* ((,var ,val))
        ,@body))
+  
+
+  (defun contents-array (contents &key (rank 2) (key #'identity) (element-type t))
+    "Return a new array of rank `rank` holding the elements of `contents`, a
+nesting of sequences `rank` levels deep (e.g. a list of strings, for the
+default rank of 2), each element passed through `key`.  Inverse of
+ARRAY-CONTENTS, given the same `rank` and `element-type`, for arrays of rank
+1 or more with no zero dimension.
+
+The dimensions are taken from the length of `contents` and of its first
+element at each level; an empty sequence at some level makes that
+dimension, and every dimension after it, zero.  Signal an error if any
+sequence at a level has a different length.  `element-type` is passed to
+MAKE-ARRAY.
+
+    (contents-array '(\"#.\" \"..\"))
+    => #2A((#\\# #\\.) (#\\. #\\.))
+
+    (contents-array '(\"12\" \"34\") :key #'digit-char-p)
+    => #2A((1 2) (3 4))"
+    (check-type rank (integer 1))
+    (let* ((dimensions (loop :for depth :below rank
+                             :for level := contents
+                               :then (and (plusp (length level)) (elt level 0))
+                             :collect (length level)))
+           (array (make-array dimensions :element-type element-type))
+           (index -1))
+      (labels ((fill-level (level dimensions)
+                 (unless (= (length level) (first dimensions))
+                   (error "CONTENTS-ARRAY: expected a sequence of length ~D, ~
+                           got ~S."
+                          (first dimensions) level))
+                 (map nil (if (rest dimensions)
+                              (lambda (sublevel)
+                                (fill-level sublevel (rest dimensions)))
+                              (lambda (element)
+                                (setf (row-major-aref array (incf index))
+                                      (funcall key element))))
+                      level)))
+        (fill-level contents dimensions))
+      array))
   
 
   (defmacro continuable (&body body)
@@ -660,6 +785,57 @@ Examples:
            :for ,var :on ,list :do
            ,@body
            ,@(when result? `(:finally (return ,result)))))))
+  
+
+  (defmacro dogrid ((row col elt grid &optional (result nil result?)) &body body)
+    "Execute `body` once for each element of `grid`, in row-major order, with
+`row` and `col` bound to its indices and `elt` bound to the element.  Then
+return `result`; `row`, `col` and `elt` are not bound when `result` is
+evaluated.  `body` is evaluated in an implicit block named NIL.
+
+`grid` is either an array of rank 2, or a sequence of sequences, such as a
+list of strings; in the latter case the rows may differ in length.  An
+array of any other rank signals an error (a vector is treated as a sequence
+of rows).
+
+`row`, `col` and `elt` must be symbols: unlike DOESEQ, `elt` cannot be a
+lambda list, because `body` is expanded once, inside a local function.
+
+    (dogrid (i j ch '(\"#.\" \".#\"))
+      (when (char= ch #\\#) (print (list i j))))
+    >> (0 0)
+    >> (1 1)
+    => NIL"
+    (let ((grid$ (gensym "GRID"))
+          (visit$ (gensym "VISIT"))
+          (row-index$ (gensym "ROW-INDEX"))
+          (col-index$ (gensym "COL-INDEX"))
+          (row-sequence$ (gensym "ROW-SEQUENCE"))
+          (element$ (gensym "ELEMENT")))
+      `(block nil
+         (let ((,grid$ ,grid))
+           (flet ((,visit$ (,row ,col ,elt)
+                    (declare (ignorable ,row ,col ,elt))
+                    ,@body))
+             (if (and (arrayp ,grid$) (/= (array-rank ,grid$) 1))
+                 (progn
+                   (unless (= (array-rank ,grid$) 2)
+                     (error "DOGRID: expected an array of rank 2, got one of rank ~D."
+                            (array-rank ,grid$)))
+                   (dotimes (,row-index$ (array-dimension ,grid$ 0))
+                     (dotimes (,col-index$ (array-dimension ,grid$ 1))
+                       (,visit$ ,row-index$ ,col-index$
+                                (aref ,grid$ ,row-index$ ,col-index$)))))
+                 (let ((,row-index$ 0))
+                   (map nil (lambda (,row-sequence$)
+                              (let ((,col-index$ 0))
+                                (map nil (lambda (,element$)
+                                           (,visit$ ,row-index$ ,col-index$ ,element$)
+                                           (incf ,col-index$))
+                                     ,row-sequence$))
+                              (incf ,row-index$))
+                        ,grid$)))))
+         ,@(when result? `(,result)))))
   
 
   (defmacro dohash ((key value table &optional (result nil result?)) &body body)
@@ -1115,6 +1291,61 @@ sequence, is an empty sequence, or if OBJECT cannot be stored in SEQUENCE."
              (error 'type-error
                     :datum sequence
                     :expected-type '(and proper-sequence (not (satisfies emptyp))))))))
+  
+
+  (defun lexicographic-predicate (&rest predicates-and-keys)
+    "Return a predicate of two arguments A and B that orders objects field by
+field.  `predicates-and-keys` alternates a predicate and a key, predicate
+first: PREDICATE-1 KEY-1 PREDICATE-2 KEY-2 ...  For each field in turn, the
+key is applied to A and to B, and the predicate to the two results: if it is
+true for A's key and B's key, return T; if it is true for B's key and A's
+key, return NIL; otherwise the keys are equivalent and the next field
+decides.  Return NIL when every field is equivalent, and for every pair when
+no field is given.  The reverse call is not made for the last field.
+
+Equality is derived as incomparability, so fields may mix directions and
+element types.  Each predicate must be strict: a predicate such as #'<= is
+true for equal keys, which makes the result true for both orders of such a
+pair and, in a non-final field, keeps later fields from being consulted.
+When every predicate is a strict weak ordering, so is the result, and it is
+suitable for SORT, STABLE-SORT and MERGE.  Keys of a later field are
+computed only when every earlier field is equivalent.  Symbols are called
+as given, not resolved when the predicate is built.
+
+Signal an ERROR if the number of arguments is odd, and a TYPE-ERROR if an
+argument is neither a function nor a symbol.
+
+    (sort (list #C(1 1) #C(0 1) #C(5 2))
+          (lexicographic-predicate #'> #'imagpart #'< #'realpart))
+    => (#C(5 2) #C(0 1) #C(1 1))
+
+    (sort (list '(1 2) '(0 5) '(1 7))
+          (lexicographic-predicate #'< #'first #'> #'second))
+    => ((0 5) (1 7) (1 2))
+
+    (sort (list '(2 1) '(3) '(1 9) '(0))
+          (lexicographic-predicate #'< #'length
+                                   (lexicographic-predicate #'< #'first)
+                                   #'identity))
+    => ((0) (3) (1 9) (2 1))"
+    (unless (evenp (length predicates-and-keys))
+      (error "LEXICOGRAPHIC-PREDICATE: predicates and keys must come in pairs, got ~D argument~:P."
+             (length predicates-and-keys)))
+    (let ((fields (copy-list predicates-and-keys)))
+      (loop :for cell :on fields
+            :do (check-type (car cell) (or function symbol)))
+      (lambda (a b)
+        (loop :for cell :on fields :by #'cddr
+              :do (let* ((predicate (first cell))
+                         (key (second cell))
+                         (key-a (funcall key a))
+                         (key-b (funcall key b)))
+                    (cond ((funcall predicate key-a key-b)
+                           (return t))
+                          ((null (cddr cell))
+                           (return nil))
+                          ((funcall predicate key-b key-a)
+                           (return nil))))))))
   
 
   (defun spr (&rest args)
@@ -2109,6 +2340,43 @@ Examples:
                (return ,current)))))))
   
 
+  (defmacro until-stable (expression &body body)
+    "Executes `body` repeatedly until two consecutive evaluations of `expression`
+are equivalent under `test` (EQL by default), and returns that final value.
+`expression` is evaluated once before the first iteration, and once after each
+execution of `body`; `body` therefore always runs at least once.
+
+The test is specified by placing `:test` and a function designator in front of
+`body`.
+
+Note: the previous value is retained by reference, not copied.  If
+`expression` returns the same object on every evaluation, and `body` mutates it
+in place, the loop terminates after the first iteration.
+
+Examples:
+
+    (until-stable (length queue)
+      (expand queue))
+
+    (until-stable (current-state machine) :test #'equal
+      (step-machine machine))
+"
+    (let ((test '#'eql))
+      (when (eq (first body) :test)
+        (setf test (second body)
+              body (cddr body)))
+      (with-gensyms (test$ previous current)
+        `(let* ((,test$ ,test)
+                (,previous ,expression)
+                (,current nil))
+           (loop
+             (progn ,@body)
+             (setf ,current ,expression)
+             (when (funcall ,test$ ,previous ,current)
+               (return ,current))
+             (setf ,previous ,current))))))
+  
+
   (defun void (&rest args)
     "Do absolutely nothing, and return absolutely nothing."
     (declare (ignore args))
@@ -2400,20 +2668,23 @@ Examples:
              ,result)))))
   
 (eval-when (:compile-toplevel :load-toplevel :execute)
-  (export '(@ aand aif alist alist-keys alist-values appendf aprog1 assoc-value
-            rassoc-value awhen bnd* bnd1 continuable copy-array copy-hash-table
-            dbg dbgl defaccessor accesses digits divf doalist doeseq
-            doesublists dohash dohashk dohashv dolists dorange dorangei doseq
-            doseqs dosublists enumerate flatten fn hash-table-alist
+  (export '(@ aand aif alist alist-keys alist-values appendf aprog1
+            array-orientations assoc-value rassoc-value awhen bnd* bnd1
+            contents-array continuable copy-array copy-hash-table dbg dbgl
+            defaccessor accesses digits divf doalist doeseq doesublists dogrid
+            dohash dohashk dohashv dolists dorange dorangei doseq doseqs
+            dosublists enumerate flatten fn hash-table-alist
             hash-table-key-exists-p hash-table-keys hash-table-values if-let
-            if-not iota keep-if keep-if-not last-elt let1 looping make-keyword
-            memoizing mklist mkstr mulf ncycle partition-if partition-if-not
-            epcase plist-keys plist-values pmx pr prn prog1-let prs psx
-            random-elt recursively removef repeat retriable shuffle spr sprn
-            sprs string-ends-with-p string-starts-with-p subdivide subseq- symb
-            take undefclass undefconstant undefmacro undefmethod undefpackage
-            undefparameter undefun undefvar until until-changed value-at void
-            when-let when-let* when-not when-not-seen when-not-seen-or-better
-            while while-not with-gensyms with-unique-names xor zapf ~> ~>>)))
+            if-not iota keep-if keep-if-not last-elt lexicographic-predicate
+            let1 looping make-keyword memoizing mklist mkstr mulf ncycle
+            partition-if partition-if-not epcase plist-keys plist-values pmx pr
+            prn prog1-let prs psx random-elt recursively removef repeat
+            retriable rotate-array-clockwise shuffle spr sprn sprs
+            string-ends-with-p string-starts-with-p subdivide subseq- symb take
+            undefclass undefconstant undefmacro undefmethod undefpackage
+            undefparameter undefun undefvar until until-changed until-stable
+            value-at void when-let when-let* when-not when-not-seen
+            when-not-seen-or-better while while-not with-gensyms
+            with-unique-names xor zapf ~> ~>>)))
 
 ;;;; END OF quickutils.lisp ;;;;

@@ -22,10 +22,12 @@
                :alist-values
                :appendf
                :aprog1
+               :array-orientations
                :assoc-value
                :awhen
                :bnd*
                :bnd1
+               :contents-array
                :continuable
                :copy-array
                :copy-hash-table
@@ -37,6 +39,7 @@
                :doalist
                :doeseq
                :doesublists
+               :dogrid
                :dohash
                :dohashk
                :dohashv
@@ -59,6 +62,7 @@
                :keep-if
                :keep-if-not
                :last-elt
+               :lexicographic-predicate
                :let1
                :looping
                :make-keyword
@@ -82,6 +86,7 @@
                :removef
                :repeat
                :retriable
+               :rotate-array-clockwise
                :shuffle
                :spr
                :sprn
@@ -102,6 +107,7 @@
                :undefvar
                :until
                :until-changed
+               :until-stable
                :value-at
                :void
                :when-let
