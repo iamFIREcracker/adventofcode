@@ -13,7 +13,7 @@
   (destructuring-bind (i j) pos
     (list (1+ i) j)))
 
-(defun split (pos)
+(defun split-beam (pos)
   (destructuring-bind (i j) pos
     (list (list i (1- j))
           (list i (1+ j)))))
@@ -29,7 +29,7 @@
                 (cond ((not tile) nil)
                       ((find tile ".S") (recur (forward beam)))
                       ((char= tile #\^) (adjoin! beam :test 'equal)
-                                        (destructuring-bind (beam1 beam2) (split beam)
+                                        (destructuring-bind (beam1 beam2) (split-beam beam)
                                           (recur beam1)
                                           (recur beam2))))))))))))
 
@@ -42,7 +42,7 @@
           (let1 tile (gethash beam grid)
             (cond ((not tile) 1)
                   ((find tile ".S") (recur (forward beam)))
-                  ((char= tile #\^) (destructuring-bind (beam1 beam2) (split beam)
+                  ((char= tile #\^) (destructuring-bind (beam1 beam2) (split-beam beam)
                                       (+ (recur beam1)
                                          (recur beam2)))))))))))
 
@@ -50,4 +50,4 @@
   (values (count-beam-splits input)
           (count-tachyon-timelines input)))
 
-(define-test (2025 06) (1698 95408386769474))
+(define-test (2025 07) (1698 95408386769474))
