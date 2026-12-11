@@ -22,8 +22,8 @@
                             (dorange (jj 0 j)
                               (count! (every [char= _ #\.] (col jj)))))))
       ; parse galaxies, keeping track of expansions
-      (doseq ((i s) (enumerate strings))
-        (doseq ((j ch) (enumerate s))
+      (doeseq (i s strings)
+        (doeseq (j ch s)
           (when (char= ch #\# )
             (bnd* ((ii (+ i (* (aref di i) (1- expansion-size))))
                    (jj (+ j (* (aref dj j) (1- expansion-size)))))

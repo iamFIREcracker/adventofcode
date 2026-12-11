@@ -34,7 +34,7 @@
 
 (defun best-index (state)
   (looping
-    (doseq ((i c) (enumerate state))
+    (doeseq (i c state)
       (when (plusp c)
         (minimize! i :key (constantly c))))))
 
@@ -86,15 +86,15 @@
                                              (dotimes (j (length wirings))
                                                (collect! (var-name j)))))))
           (constraints (looping
-                         (doseq ((i c) (enumerate goal))
+                         (doeseq (i c goal)
                            (collect! (list '=
                                            (list* '+
                                                   (looping
-                                                    (doseq ((j w) (enumerate wirings))
+                                                    (doeseq (j w wirings)
                                                       (when (member i w)
                                                         (collect! (var-name j))))))
                                            c)))
-                         #+#:excluded (doseq ((j w) (enumerate wirings))
+                         #+#:excluded (doeseq (j w wirings)
                                         (collect! (list '>= (var-name j) 0)))
                          (collect! (list* 'integer (looping
                                                      (dotimes (j (length wirings))

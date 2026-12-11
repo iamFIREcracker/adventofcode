@@ -6,8 +6,8 @@
   (bnd* ((rows (length strings))
          (cols (length (first strings)))
          (map (make-hash-table :test 'equal)))
-    (doseq ((i s) (enumerate strings))
-      (doseq ((j ch) (enumerate s))
+    (doeseq (i s strings)
+      (doeseq (j ch s)
         (setf (gethash (list i j) map) ch)))
     (list map rows cols)))
 

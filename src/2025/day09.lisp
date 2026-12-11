@@ -74,8 +74,8 @@
     (let1 grid (make-array (list (length yy) (length xx))
                            :element-type 'boolean
                            :initial-element nil)
-      (doseq ((i y) (enumerate yy))
-        (doseq ((j x) (enumerate xx))
+      (doeseq (i y yy)
+        (doeseq (j x xx)
           (setf (aref grid i j) (and (or (edge? reds x y)
                                          (inside? reds x y))
                                      t))))

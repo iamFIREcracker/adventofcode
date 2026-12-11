@@ -16,7 +16,7 @@
     (let1 numbers nil
       (dorangei (j last-column 0 -1)
         (let ((n 0))
-          (doseq ((i row) (enumerate strings))
+          (doeseq (i row strings)
             (let1 ch (char row j)
               (cond ((find ch "0123456789") (setf n (+ (* n 10) (parse-integer (spr ch)))))
                     ((char= ch #\Space) (when (= i rator-row)

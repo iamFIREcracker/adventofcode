@@ -3,8 +3,8 @@
 
 (defun parse-input (&optional (strings (uiop:read-file-lines #P"src/2024/day16.txt")))
   (let ((map (make-hash-table :test 'equal)) (start) (end))
-    (doseq ((i s) (enumerate strings))
-      (doseq ((j ch) (enumerate s))
+    (doeseq (i s strings)
+      (doeseq (j ch s)
         (setf (gethash (list i j) map) ch)
         (if (char= ch #\S) (setf start (list (list i j) (list 0 1))))
         (if (char= ch #\E) (setf end (list i j)))))

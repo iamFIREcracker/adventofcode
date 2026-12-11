@@ -4,8 +4,8 @@
 (defun read-input (&optional (strings (uiop:read-file-lines #P"src/2025/day07.txt")))
   (list (list 0 (position #\S (first strings)))
         (prog1-let grid (make-hash-table :test 'equal)
-          (doseq ((i s) (enumerate strings))
-            (doseq ((j ch) (enumerate s))
+          (doeseq (i s strings)
+            (doeseq (j ch s)
               (setf (gethash (list i j) grid) ch))))))
 
 

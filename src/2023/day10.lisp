@@ -16,8 +16,8 @@
          start
          dirs)
     ;; Load input into a hash-table, and record where the start is
-    (doseq ((i s) (enumerate strings))
-      (doseq ((j ch) (enumerate s))
+    (doeseq (i s strings)
+      (doeseq (j ch s)
         (setf (gethash (list i j) map) ch)
         (if (char= ch #\S)
           (setf start (list i j)))))

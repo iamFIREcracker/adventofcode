@@ -26,8 +26,8 @@
 
 (defun focusing-power (boxes)
   (looping
-    (doseq ((i box) (enumerate boxes :start 1))
-      (doseq ((j (label . num)) (enumerate (reverse box) :start 1))
+    (doeseq ((i 1) box boxes)
+      (doeseq ((j 1) (label . num) (reverse box))
         (sum! (* i j num))))))
 
 

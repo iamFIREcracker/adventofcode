@@ -67,7 +67,7 @@
 (defun total-winning (&optional (input (list-of-hands)))
   (bnd1 ranked (reverse (sort (copy-seq input) #'better-hand? :key #'car))
     (looping
-      (doseq ((i (hand . bid)) (enumerate ranked :start 1))
+      (doeseq ((i 1) (hand . bid) ranked)
         (sum! (* i bid))))))
 
 

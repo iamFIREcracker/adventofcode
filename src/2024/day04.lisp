@@ -3,8 +3,8 @@
 
 (defun parse-grid (&optional (strings (uiop:read-file-lines #P"src/2024/day04.txt")))
   (let1 grid (make-hash-table :test 'equal)
-    (doseq ((i s) (enumerate strings))
-      (doseq ((j ch) (enumerate s))
+    (doeseq (i s strings)
+      (doeseq (j ch s)
         (setf (@ grid (list i j)) ch)))
     grid))
 #+#:excluded (parse-grid)
