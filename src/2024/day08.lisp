@@ -61,4 +61,4 @@
           (remove-duplicates ~ :test 'equal :key #'location)
           length))))
 
-(define-test (2024 9) (371 1229))
+(define-test (2024 8) (371 1229))

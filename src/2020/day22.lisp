@@ -49,4 +49,4 @@
     (values (multiple-value-call #'winner-score (play decks))
             (multiple-value-call #'winner-score (play-recursive decks)))))
 
-(define-test (2020 21) (33772 35070))
+(define-test (2020 22) (33772 35070))

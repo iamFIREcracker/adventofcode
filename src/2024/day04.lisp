@@ -48,4 +48,4 @@
   (values (count-matching grid *xmas-patterns*)
           (count-matching grid *x-mas-patterns*)))
 
-(define-test (2024 03) (2536 1875))
+(define-test (2024 4) (2536 1875))
