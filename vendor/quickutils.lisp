@@ -2,7 +2,7 @@
 ;;;; See http://quickutil.org for details.
 
 ;;;; To regenerate:
-;;;; (qtlc:save-utils-as "quickutils.lisp" :utilities '(:@ :AAND :AIF :ALIST :ALIST-KEYS :ALIST-VALUES :APPENDF :APROG1 :ASSOC-VALUE :AWHEN :BND* :BND1 :CONTINUABLE :COPY-ARRAY :COPY-HASH-TABLE :DBG :DBGL :DEFACCESSOR :DIGITS :DIVF :DOALIST :DOESEQ :DOESUBLISTS :DOHASH :DOHASHK :DOHASHV :DOLISTS :DORANGE :DORANGEI :DOSEQ :DOSEQS :DOSUBLISTS :ENUMERATE :FLATTEN :FN :HASH-TABLE-ALIST :HASH-TABLE-KEY-EXISTS-P :HASH-TABLE-KEYS :HASH-TABLE-VALUES :IF-LET :IF-NOT :IOTA :KEEP-IF :KEEP-IF-NOT :LAST-ELT :LET1 :LOOPING :MAKE-KEYWORD :MKLIST :MKSTR :MULF :NCYCLE :PARTITION-IF :PCASE :PLIST-KEYS :PLIST-VALUES :PMX :PR :PRN :PROG1-LET :PRS :PSX :RANDOM-ELT :RECURSIVELY :REMOVEF :REPEAT :RETRIABLE :SHUFFLE :SPR :SPRN :SPRS :STRING-ENDS-WITH-P :STRING-STARTS-WITH-P :SUBDIVIDE :SUBSEQ- :SYMB :TAKE :UNDEFCLASS :UNDEFCONSTANT :UNDEFMACRO :UNDEFMETHOD :UNDEFPACKAGE :UNDEFPARAMETER :UNDEFUN :UNDEFVAR :UNTIL :UNTIL-CHANGED :VALUE-AT :VOID :WHEN-LET :WHEN-NOT :WHEN-NOT-SEEN :WHEN-NOT-SEEN-OR-BETTER :WHILE :WHILE-NOT :WITH-GENSYMS :XOR :ZAPF :~> :~>>) :ensure-package T :package "AOC.QUICKUTILS")
+;;;; (qtlc:save-utils-as "quickutils.lisp" :utilities '(:@ :AAND :AIF :ALIST :ALIST-KEYS :ALIST-VALUES :APPENDF :APROG1 :ASSOC-VALUE :AWHEN :BND* :BND1 :CONTINUABLE :COPY-ARRAY :COPY-HASH-TABLE :DBG :DBGL :DEFACCESSOR :DIGITS :DIVF :DOALIST :DOESEQ :DOESUBLISTS :DOHASH :DOHASHK :DOHASHV :DOLISTS :DORANGE :DORANGEI :DOSEQ :DOSEQS :DOSUBLISTS :ENUMERATE :FLATTEN :FN :HASH-TABLE-ALIST :HASH-TABLE-KEY-EXISTS-P :HASH-TABLE-KEYS :HASH-TABLE-VALUES :IF-LET :IF-NOT :IOTA :KEEP-IF :KEEP-IF-NOT :LAST-ELT :LET1 :LOOPING :MAKE-KEYWORD :MEMOIZING :MKLIST :MKSTR :MULF :NCYCLE :PARTITION-IF :PCASE :PLIST-KEYS :PLIST-VALUES :PMX :PR :PRN :PROG1-LET :PRS :PSX :RANDOM-ELT :RECURSIVELY :REMOVEF :REPEAT :RETRIABLE :SHUFFLE :SPR :SPRN :SPRS :STRING-ENDS-WITH-P :STRING-STARTS-WITH-P :SUBDIVIDE :SUBSEQ- :SYMB :TAKE :UNDEFCLASS :UNDEFCONSTANT :UNDEFMACRO :UNDEFMETHOD :UNDEFPACKAGE :UNDEFPARAMETER :UNDEFUN :UNDEFVAR :UNTIL :UNTIL-CHANGED :VALUE-AT :VOID :WHEN-LET :WHEN-NOT :WHEN-NOT-SEEN :WHEN-NOT-SEEN-OR-BETTER :WHILE :WHILE-NOT :WITH-GENSYMS :XOR :ZAPF :~> :~>>) :ensure-package T :package "AOC.QUICKUTILS")
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (unless (find-package "AOC.QUICKUTILS")
@@ -34,13 +34,13 @@
                                          :PROPER-LIST-LENGTH/LAST-CAR
                                          :PROPER-LIST-P :PROPER-LIST
                                          :PROPER-SEQUENCE :LAST-ELT :SPR
-                                         :LOOPING :MAKE-KEYWORD :MKLIST :MKSTR
-                                         :MULF :NCYCLE :PARTITION-IF :PCASE
-                                         :PLIST-KEYS :PLIST-VALUES :PMX :PR
-                                         :PRN :PROG1-LET :PRS :PSX :RANDOM-ELT
-                                         :RECURSIVELY :REMOVEF :REPEAT
-                                         :RETRIABLE :SHUFFLE :SPRN :SPRS
-                                         :STRING-ENDS-WITH-P
+                                         :LOOPING :MAKE-KEYWORD :MEMOIZING
+                                         :MKLIST :MKSTR :MULF :NCYCLE
+                                         :PARTITION-IF :PCASE :PLIST-KEYS
+                                         :PLIST-VALUES :PMX :PR :PRN :PROG1-LET
+                                         :PRS :PSX :RANDOM-ELT :RECURSIVELY
+                                         :REMOVEF :REPEAT :RETRIABLE :SHUFFLE
+                                         :SPRN :SPRS :STRING-ENDS-WITH-P
                                          :STRING-STARTS-WITH-P :SUBDIVIDE
                                          :SUBSEQ- :SYMB :TAKE :UNDEFCLASS
                                          :UNDEFCONSTANT :UNDEFMACRO
@@ -56,7 +56,7 @@
 or a character."
     `(or symbol string character))
   
-
+(eval-when (:compile-toplevel :load-toplevel :execute)
   (defmacro with-gensyms (names &body forms)
     "Binds each variable named by a symbol in `names` to a unique symbol around
 `forms`. Each of `names` must either be either a symbol, or of the form:
@@ -93,7 +93,7 @@ Bare symbols appearing in `names` are equivalent to:
 The string-designator is used as the argument to `gensym` when constructing the
 unique symbol the named variable will be bound to."
     `(with-gensyms ,names ,@forms))
-  
+  )                                        ; eval-when
 
   (declaim (inline racons))
   (defun racons (key value ralist)
@@ -1133,7 +1133,8 @@ sequence, is an empty sequence, or if OBJECT cannot be stored in SEQUENCE."
                                              never!
                                              thereis!
                                              spr!
-                                             gethash!))
+                                             gethash!
+                                             cycle!))
 
   (defun %extract-reduce-keywords (body)
     "Walk `body` and collect any symbol that matches any of the keywords inside
@@ -1179,7 +1180,9 @@ E.g. COLLECT! is compatible with APPEND!, but not with SUM!"
                (spr! (aif (find 'spr! rest :test-not 'eq)
                        (error "Cannot use ~A together with ~A" it k)))
                (gethash! (aif (find 'gethash! rest :test-not 'eq)
-                           (error "Cannot use ~A together with ~A" it k))))))
+                           (error "Cannot use ~A together with ~A" it k)))
+               (cycle! (aif (find 'cycle! rest :test-not 'eq)
+                         (error "Cannot use ~A together with ~A" it k))))))
       (loop for (k . rest) on keywords do (incompatible-keyword! k rest))))
 
   (defun %initialize-result (keywords hash-table-arguments)
@@ -1195,7 +1198,8 @@ E.g. COLLECT! is compatible with APPEND!, but not with SUM!"
       (always! t)
       (never! t)
       (thereis! nil)
-      (spr! "")))
+      (spr! "")
+      (cycle! nil)))
 
   (defgeneric %expand-keyword-into-label (k result result-aux last seen short-circuit-tag)
     (:method ((k (eql 'collect!)) result result-aux last seen short-circuit-tag)
@@ -1269,6 +1273,17 @@ the hash table bound to `result`"
     `(,(intern "GETHASH!") (key &optional default)
        (list 'gethash key ',result default)))
 
+  (defun %expand-cycle!-into-label (table step short-circuit-tag)
+    "Return the LABELS binding of CYCLE!, which records each key in the hash
+table bound to `table` under the step number bound to `step`, and throws
+(start length index) to `short-circuit-tag` when a key repeats"
+    `(,(intern "CYCLE!") (key)
+       (multiple-value-bind (start foundp) (gethash key ,table)
+         (if foundp
+           (throw ',short-circuit-tag (list start (- ,step start) ,step))
+           (prog1 (setf (gethash key ,table) ,step)
+             (incf ,step))))))
+
   (defmacro looping (&body body)
     "Run `body` with the accumulation operators below locally bound, and return
 the result they accumulate.  The values of the forms of `body` are discarded.
@@ -1329,7 +1344,30 @@ Operators, each with the initial value of the result:
 
       (looping (:hash-table :test 'equal :size 100) ...)
 
-    The clause is permitted only when `body` references GETHASH!.
+    The clause is permitted only when `body` references GETHASH! or
+    CYCLE!.  With CYCLE!, the table's test is EQUAL unless the clause
+    gives a :TEST.
+
+  (CYCLE! key)                                             Initial value: NIL
+    Call once per step, on the state before advancing it, starting with
+    the initial state; steps are numbered from 0.  If `key` was given at
+    an earlier step `start`, return (start length index) from LOOPING at
+    once, where `index` is the current step and `length` is
+    (- index start).  Otherwise record `key` and return the step number.
+    If `body` finishes without a repeat, the result is NIL.
+    When LOOPING returns (start length index), the state after `start`
+    steps equals the state after `index` steps, and variables the body
+    updates hold the state after `index` steps; to reach the state after
+    `target` steps, `target` not less than `index`, advance
+    (MOD (- target index) length) more steps.  This holds only if equal
+    keys imply equal next keys: a key that does not capture everything
+    that determines the future can repeat by chance.
+    Keys are compared with EQUAL, or with the :TEST of a :HASH-TABLE
+    clause (see GETHASH!).  They are stored, not copied: never modify a
+    key after passing it.  They must also hash well under the test: on
+    SBCL the EQUAL hash of a list looks at its first 4 elements only, and
+    that of a non-string array ignores its contents; strings are good
+    keys.
 
 COLLECT! and APPEND! may be used together; every other operator must be the
 only one in `body`.  Combining others signals an error at macroexpansion
@@ -1372,6 +1410,25 @@ Examples:
       (incf (gethash! word 0))))
   =>
   #<HASH-TABLE :TEST EQUAL :COUNT 2> ; \"a\" => 2, \"b\" => 1
+
+  (looping
+    (do ((x 0 (mod (1+ (* x x)) 11)))  ; 0 1 2 5 4 6 4 ...
+        (nil)
+      (cycle! x)))
+  =>
+  (4 2 6)
+
+  (let ((x 0))
+    (destructuring-bind (start length index)
+        (looping
+          (loop (cycle! x)
+                (setf x (mod (1+ (* x x)) 11))))
+      (declare (ignore start))
+      (dotimes (i (mod (- 1000000001 index) length))
+        (setf x (mod (1+ (* x x)) 11)))
+      x))
+  =>
+  6
   "
     (let* ((hash-table-clause (and (consp (first body))
                                    (eq (car (first body)) :hash-table)
@@ -1382,18 +1439,29 @@ Examples:
                 nested LOOPING forms and macro expansions are not examined."
                *looping-reduce-keywords*))
       (%assert-compatible-reduce-keywords keywords)
-      (when (and hash-table-clause (not (eq (car keywords) 'gethash!)))
-        (error "LOOPING clause ~S requires GETHASH!, but body references ~A."
+      (when (and hash-table-clause
+                 (not (member (car keywords) '(gethash! cycle!))))
+        (error "LOOPING clause ~S requires GETHASH! or CYCLE!, but body references ~A."
                hash-table-clause (car keywords)))
-      (with-gensyms (short-circuit-tag result result-aux last seen)
-        (let* ((labels (mapcar (lambda (k) (%expand-keyword-into-label k result result-aux last seen short-circuit-tag))
-                               (remove 'gethash! keywords)))
-               (form `(labels (,@labels)
+      (with-gensyms (short-circuit-tag result result-aux last seen
+                     cycle-table cycle-step)
+        (let* ((cyclep (member 'cycle! keywords))
+               (labels (mapcar (lambda (k) (%expand-keyword-into-label k result result-aux last seen short-circuit-tag))
+                               (remove 'cycle! (remove 'gethash! keywords))))
+               (form `(labels (,@labels
+                               ,@(when cyclep
+                                   (list (%expand-cycle!-into-label
+                                          cycle-table cycle-step short-circuit-tag))))
                         (catch ',short-circuit-tag
                           ,@body
                           ,result))))
           (when (member 'gethash! keywords)
             (setf form `(macrolet (,(%expand-gethash!-into-macro result))
+                          ,form)))
+          (when cyclep
+            (setf form `(let ((,cycle-table (make-hash-table ,@(rest hash-table-clause)
+                                                             :test 'equal))
+                              (,cycle-step 0))
                           ,form)))
           `(let* ((,result ,(%initialize-result keywords (rest hash-table-clause)))
                   (,result-aux nil)
@@ -1406,6 +1474,70 @@ Examples:
   (defun make-keyword (name)
     "Interns the string designated by `name` in the `keyword` package."
     (intern (string name) :keyword))
+  
+
+  (defmacro memoizing ((table &rest key-parts) &body body)
+    "Evaluates `body` at most once per key, caching its primary value in the
+hash table `table`.
+
+`table` is a form evaluated exactly once, yielding a hash table supplied by the
+caller, who thereby controls the lifetime of the cache and may share one table
+among several MEMOIZING forms, telling them apart with tag key parts.
+`key-parts` are forms evaluated exactly once, from left to right, after
+`table`. The cache key is:
+
+- with exactly one key part, the value of that key part itself (no list is
+allocated);
+- with zero key parts, or with two or more, the list of their values (NIL
+when there are none).
+
+When the key is present in `table` (as reported by the second value of
+GETHASH, so a cached NIL counts), its value is returned and `body` is not
+evaluated. Otherwise `body` is evaluated as an implicit PROGN, and its primary
+value is stored under the key and returned. Only the primary value is cached,
+and MEMOIZING always returns exactly one value. `body` is not wrapped in any
+BLOCK, so RETURN and RETURN-FROM inside it reach the blocks of the caller.
+
+`table` must use EQUAL or EQUALP whenever there are several key parts, or the
+single key is a string, a list or a vector. A single symbol works with any
+table; a single number or character needs EQL or stronger (the default of
+MAKE-HASH-TABLE), since numbers and characters of equal value need not be EQ.
+Several key parts with an EQ or EQL table signal an ERROR, because a freshly
+consed list key could never be found again.
+
+Caveat: within a shared table, a single list-valued key collides with a key
+of several parts having the same elements, so `(memoizing (table '(1 2)) ...)`
+and `(memoizing (table 1 2) ...)` share one entry.
+
+Example, combined with RECURSIVELY, with a fresh table per top-level call:
+
+    (defun fibonacci (n)
+      (let ((table (make-hash-table)))
+        (recursively ((n n))
+          (memoizing (table n)
+            (if (< n 2)
+                n
+                (+ (recur (- n 1)) (recur (- n 2))))))))"
+    (with-gensyms (table$ key$ value$ presentp)
+      `(let* ((,table$ ,table)
+              (,key$ ,(if (= (length key-parts) 1)
+                          (first key-parts)
+                          `(list ,@key-parts))))
+         ,@(when (> (length key-parts) 1)
+             `((when (member (hash-table-test ,table$)
+                             (load-time-value
+                              (list 'eq 'eql #'eq #'eql
+                                    (hash-table-test (make-hash-table :test 'eq))
+                                    (hash-table-test (make-hash-table :test 'eql)))))
+                 (error "MEMOIZING: a key of several parts requires a hash ~
+                         table whose test is EQUAL or EQUALP, but the test ~
+                         is ~S."
+                        (hash-table-test ,table$)))))
+         (multiple-value-bind (,value$ ,presentp) (gethash ,key$ ,table$)
+           (if ,presentp
+               ,value$
+               (setf (gethash ,key$ ,table$)
+                     (progn ,@body)))))))
   
 
   (defun mklist (obj)
@@ -2275,11 +2407,11 @@ Examples:
             doseqs dosublists enumerate flatten fn hash-table-alist
             hash-table-key-exists-p hash-table-keys hash-table-values if-let
             if-not iota keep-if keep-if-not last-elt let1 looping make-keyword
-            mklist mkstr mulf ncycle partition-if partition-if-not epcase
-            plist-keys plist-values pmx pr prn prog1-let prs psx random-elt
-            recursively removef repeat retriable shuffle spr sprn sprs
-            string-ends-with-p string-starts-with-p subdivide subseq- symb take
-            undefclass undefconstant undefmacro undefmethod undefpackage
+            memoizing mklist mkstr mulf ncycle partition-if partition-if-not
+            epcase plist-keys plist-values pmx pr prn prog1-let prs psx
+            random-elt recursively removef repeat retriable shuffle spr sprn
+            sprs string-ends-with-p string-starts-with-p subdivide subseq- symb
+            take undefclass undefconstant undefmacro undefmethod undefpackage
             undefparameter undefun undefvar until until-changed value-at void
             when-let when-let* when-not when-not-seen when-not-seen-or-better
             while while-not with-gensyms with-unique-names xor zapf ~> ~>>)))

@@ -62,6 +62,7 @@
                :let1
                :looping
                :make-keyword
+               :memoizing
                :mklist
                :mkstr
                :mulf
