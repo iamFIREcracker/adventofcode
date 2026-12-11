@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "aoc",
+  "project_id": "fbe10927-3fc8-4818-82fb-453a7be7490b"
+}
