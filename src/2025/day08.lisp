@@ -46,4 +46,4 @@
   (values (part1 boxes 1000)
           (part2 boxes)))
 
-(define-test (2025 06) (62186 8420405530))
+(define-test (2025 08) (62186 8420405530))
