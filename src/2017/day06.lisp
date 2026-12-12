@@ -18,13 +18,12 @@
     ret))
 
 (define-solution (2017 6) (data parse-single-line-of-integers)
-  (loop
-    :with cache = (make-hash-table :test 'equalp)
-    :with banks = data
-    :for cycles :from 1
-    :do (setf banks (reallocate-blocks banks))
-    :do (if (gethash banks cache)
-          (return (values cycles (- cycles (gethash banks cache))))
-          (hash-table-insert cache banks cycles))))
+  (let ((banks data))
+    (destructuring-bind (start length index)
+        (looping (:hash-table :test 'equalp)
+          (loop (cycle! banks)
+                (setf banks (reallocate-blocks banks))))
+      (declare (ignore start))
+      (values index length))))
 
 (define-test (2017 6) (12841 8038))
