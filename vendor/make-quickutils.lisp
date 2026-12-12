@@ -22,6 +22,7 @@
                :alist-values
                :appendf
                :aprog1
+               :array-contents
                :array-orientations
                :assoc-value
                :awhen
@@ -85,6 +86,7 @@
                :recursively
                :removef
                :repeat
+               :rerank-array
                :retriable
                :rotate-array-clockwise
                :shuffle

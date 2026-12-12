@@ -8,22 +8,6 @@
       (error "~s is not square" source))
     d))
 
-(defun indices-flip-v (size)
-  (if (= size 2)
-    `((1 0) (1 1)
-      (0 0) (0 1))
-    `((2 0) (2 1) (2 2)
-      (1 0) (1 1) (1 2)
-      (0 0) (0 1) (0 2))))
-
-(defun indices-rotate-cw (size)
-  (if (= size 2)
-    `((1 0) (0 0)
-      (1 1) (0 1))
-    `((2 0) (1 0) (0 0)
-      (2 1) (1 1) (0 1)
-      (2 2) (1 2) (0 2))))
-
 (defun indices-square (top left size)
   (gathering
     (dorange (i top (+ top size))
@@ -54,17 +38,8 @@
     - original | cw | cw | cw
     - original | cw | cw | cw | flip
   "
-  (let* ((rotated-cw1 (select-pixels original (indices-rotate-cw size)))
-         (rotated-cw2 (select-pixels rotated-cw1 (indices-rotate-cw size)))
-         (rotated-cw3 (select-pixels rotated-cw2 (indices-rotate-cw size))))
-    (list original
-          (select-pixels original (indices-flip-v size))
-          rotated-cw1
-          (select-pixels rotated-cw1 (indices-flip-v size))
-          rotated-cw2
-          (select-pixels rotated-cw2 (indices-flip-v size))
-          rotated-cw3
-          (select-pixels rotated-cw3 (indices-flip-v size)))))
+  (mapcar (lambda (a) (rerank-array (array-total-size a) a))
+          (array-orientations (rerank-array (list size size) original))))
 
 (defun parse-rules (x &aux (rules (make-hash-table :test 'equal)))
   (flet ((parse-rule (s &aux (splits (split-sequence:split-sequence #\Space s)))

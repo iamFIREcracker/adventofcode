@@ -15,37 +15,11 @@
 
 
 ; borrowed from: 2017 21
-(defun indices-flip-v ()
-  `((2 0) (2 1) (2 2)
-    (1 0) (1 1) (1 2)
-    (0 0) (0 1) (0 2)))
-
-(defun indices-rotate-cw ()
-  `((2 0) (1 0) (0 0)
-    (2 1) (1 1) (0 1)
-    (2 2) (1 2) (0 2)))
-
-(defun select-pixels (source indices)
-  (loop
-    :for (i j) :in indices
-    :for flattened = (+ (* i 3) j)
-    :collect (aref source flattened) :into pixels
-    :finally (return (apply #'spr pixels))))
-
 (defun generate-patterns (original)
-  (let* ((rotated-cw1 (select-pixels original (indices-rotate-cw)))
-         (rotated-cw2 (select-pixels rotated-cw1 (indices-rotate-cw)))
-         (rotated-cw3 (select-pixels rotated-cw2 (indices-rotate-cw))))
-    (remove-duplicates
-      (list original
-            (select-pixels original (indices-flip-v))
-            rotated-cw1
-            (select-pixels rotated-cw1 (indices-flip-v))
-            rotated-cw2
-            (select-pixels rotated-cw2 (indices-flip-v))
-            rotated-cw3
-            (select-pixels rotated-cw3 (indices-flip-v)))
-      :test 'string=)))
+  (remove-duplicates
+    (mapcar (lambda (a) (rerank-array (array-total-size a) a))
+            (array-orientations (rerank-array (list 3 3) original)))
+    :test 'string=))
 
 
 (defun overlap-not? (region w sh i j)

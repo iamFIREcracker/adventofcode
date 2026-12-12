@@ -25,21 +25,17 @@
         (setf current (cons string current))))
     (mapcar #'parse-tile groups)))
 
-(defun rotate (tile)
-  (cons
-    (id tile)
-    (reverse
-      (apply #'map 'list (lambda (&rest args) (format nil "~{~a~}" args))
-             (data tile)))))
+(defun tile-array (tile)
+  (contents-array (data tile) :element-type 'character))
 
-(defun flip (tile &aux flipped)
-  (dolist (x (data tile) (cons (id tile) flipped))
-    (push x flipped)))
+(defun array-tile (id array)
+  (cons id (mapcar (lambda (row) (coerce row 'string)) (array-contents array))))
+
+(defun rotate (tile)
+  (array-tile (id tile) (rotate-array-clockwise (tile-array tile) -1)))
 
 (defun transformations (tile)
-  (loop repeat 4
-        for x = tile then (rotate x)
-        collect x collect (flip x)))
+  (mapcar (partial-1 #'array-tile (id tile)) (array-orientations (tile-array tile))))
 
 (defun index-key (&key top left) (format nil "~a~a" top left))
 

@@ -2,7 +2,7 @@
 ;;;; See http://quickutil.org for details.
 
 ;;;; To regenerate:
-;;;; (qtlc:save-utils-as "quickutils.lisp" :utilities '(:@ :AAND :AIF :ALIST :ALIST-KEYS :ALIST-VALUES :APPENDF :APROG1 :ARRAY-ORIENTATIONS :ASSOC-VALUE :AWHEN :BND* :BND1 :CONTENTS-ARRAY :CONTINUABLE :COPY-ARRAY :COPY-HASH-TABLE :DBG :DBGL :DEFACCESSOR :DIGITS :DIVF :DOALIST :DOESEQ :DOESUBLISTS :DOGRID :DOHASH :DOHASHK :DOHASHV :DOLISTS :DORANGE :DORANGEI :DOSEQ :DOSEQS :DOSUBLISTS :ENUMERATE :FLATTEN :FN :HASH-TABLE-ALIST :HASH-TABLE-KEY-EXISTS-P :HASH-TABLE-KEYS :HASH-TABLE-VALUES :IF-LET :IF-NOT :IOTA :KEEP-IF :KEEP-IF-NOT :LAST-ELT :LEXICOGRAPHIC-PREDICATE :LET1 :LOOPING :MAKE-KEYWORD :MEMOIZING :MKLIST :MKSTR :MULF :NCYCLE :PARTITION-IF :PCASE :PLIST-KEYS :PLIST-VALUES :PMX :PR :PRN :PROG1-LET :PRS :PSX :RANDOM-ELT :RECURSIVELY :REMOVEF :REPEAT :RETRIABLE :ROTATE-ARRAY-CLOCKWISE :SHUFFLE :SPR :SPRN :SPRS :STRING-ENDS-WITH-P :STRING-STARTS-WITH-P :SUBDIVIDE :SUBSEQ- :SYMB :TAKE :UNDEFCLASS :UNDEFCONSTANT :UNDEFMACRO :UNDEFMETHOD :UNDEFPACKAGE :UNDEFPARAMETER :UNDEFUN :UNDEFVAR :UNTIL :UNTIL-CHANGED :UNTIL-STABLE :VALUE-AT :VOID :WHEN-LET :WHEN-NOT :WHEN-NOT-SEEN :WHEN-NOT-SEEN-OR-BETTER :WHILE :WHILE-NOT :WITH-GENSYMS :XOR :ZAPF :~> :~>>) :ensure-package T :package "AOC.QUICKUTILS")
+;;;; (qtlc:save-utils-as "quickutils.lisp" :utilities '(:@ :AAND :AIF :ALIST :ALIST-KEYS :ALIST-VALUES :APPENDF :APROG1 :ARRAY-CONTENTS :ARRAY-ORIENTATIONS :ASSOC-VALUE :AWHEN :BND* :BND1 :CONTENTS-ARRAY :CONTINUABLE :COPY-ARRAY :COPY-HASH-TABLE :DBG :DBGL :DEFACCESSOR :DIGITS :DIVF :DOALIST :DOESEQ :DOESUBLISTS :DOGRID :DOHASH :DOHASHK :DOHASHV :DOLISTS :DORANGE :DORANGEI :DOSEQ :DOSEQS :DOSUBLISTS :ENUMERATE :FLATTEN :FN :HASH-TABLE-ALIST :HASH-TABLE-KEY-EXISTS-P :HASH-TABLE-KEYS :HASH-TABLE-VALUES :IF-LET :IF-NOT :IOTA :KEEP-IF :KEEP-IF-NOT :LAST-ELT :LEXICOGRAPHIC-PREDICATE :LET1 :LOOPING :MAKE-KEYWORD :MEMOIZING :MKLIST :MKSTR :MULF :NCYCLE :PARTITION-IF :PCASE :PLIST-KEYS :PLIST-VALUES :PMX :PR :PRN :PROG1-LET :PRS :PSX :RANDOM-ELT :RECURSIVELY :REMOVEF :REPEAT :RERANK-ARRAY :RETRIABLE :ROTATE-ARRAY-CLOCKWISE :SHUFFLE :SPR :SPRN :SPRS :STRING-ENDS-WITH-P :STRING-STARTS-WITH-P :SUBDIVIDE :SUBSEQ- :SYMB :TAKE :UNDEFCLASS :UNDEFCONSTANT :UNDEFMACRO :UNDEFMETHOD :UNDEFPACKAGE :UNDEFPARAMETER :UNDEFUN :UNDEFVAR :UNTIL :UNTIL-CHANGED :UNTIL-STABLE :VALUE-AT :VOID :WHEN-LET :WHEN-NOT :WHEN-NOT-SEEN :WHEN-NOT-SEEN-OR-BETTER :WHILE :WHILE-NOT :WITH-GENSYMS :XOR :ZAPF :~> :~>>) :ensure-package T :package "AOC.QUICKUTILS")
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (unless (find-package "AOC.QUICKUTILS")
@@ -16,7 +16,7 @@
   (setf *utilities* (union *utilities* '(:STRING-DESIGNATOR :WITH-GENSYMS
                                          :ASSOC-VALUE :VALUE-AT :@ :LET1 :AIF
                                          :AAND :ALIST :ALIST-KEYS :ALIST-VALUES
-                                         :APPENDF :APROG1
+                                         :APPENDF :APROG1 :ARRAY-CONTENTS
                                          :ROTATE-ARRAY-CLOCKWISE
                                          :REVERSE-ARRAY-COLUMN-ORDER
                                          :ARRAY-ORIENTATIONS :AWHEN :BND* :BND1
@@ -44,8 +44,9 @@
                                          :PCASE :PLIST-KEYS :PLIST-VALUES :PMX
                                          :PR :PRN :PROG1-LET :PRS :PSX
                                          :RANDOM-ELT :RECURSIVELY :REMOVEF
-                                         :REPEAT :RETRIABLE :SHUFFLE :SPRN
-                                         :SPRS :STRING-ENDS-WITH-P
+                                         :REPEAT :RERANK-ARRAY :RETRIABLE
+                                         :SHUFFLE :SPRN :SPRS
+                                         :STRING-ENDS-WITH-P
                                          :STRING-STARTS-WITH-P :SUBDIVIDE
                                          :SUBSEQ- :SYMB :TAKE :UNDEFCLASS
                                          :UNDEFCONSTANT :UNDEFMACRO
@@ -256,6 +257,19 @@ https://weblog.jamisbuck.org/2006/10/27/mining-activesupport-object-returning.ht
         `(let1 ,it ,result-form
            ,@body
            ,it))))
+  
+
+  (defun array-contents (array)
+    "Extract the contents of the array `array`, returning a value that
+would be suitable to pass to the `:initial-contents` keyword argument of
+`make-array`."
+    (let ((index -1))
+      (labels ((collect-dimension (dimensions)
+                 (if dimensions
+                     (loop :repeat (car dimensions)
+                           :collect (collect-dimension (cdr dimensions)))
+                     (row-major-aref array (incf index)))))
+        (collect-dimension (array-dimensions array)))))
   
 
   (defun rotate-array-clockwise (array &optional (turns 1))
@@ -2063,6 +2077,35 @@ the result of calling `remove` with `item`, place, and the `keyword-arguments`."
     `(loop repeat ,n do ,@body))
   
 
+  (defun rerank-array (dimensions array)
+    "Reshape `array` to have dimensions specified by `dimensions`,
+possibly with a different rank than the original. The dimensions of
+`array` and the given `dimensions` must have the same total number of
+elements."
+    (check-type array array)
+    (check-type dimensions (or list unsigned-byte))
+    (let ((total-size (array-total-size array)))
+      ;; Check that the dimensions are compatible.
+      (assert (= total-size
+                 (etypecase dimensions
+                   (null 0)
+                   (integer dimensions)
+                   (list (reduce #'* dimensions))))
+              (dimensions array)
+              "The given dimensions ~S and the dimensions ~S of the given ~
+               array must have the same total number of elements, ~D."
+              dimensions
+              (array-dimensions array)
+              total-size)
+      
+      ;; Copy the array to the new one.
+      (let ((reshaped (make-array dimensions
+                                  :element-type (array-element-type array))))
+        (dotimes (i total-size reshaped)
+          (setf (row-major-aref reshaped i)
+                (row-major-aref array i))))))
+  
+
   (defmacro retriable (&body body)
     "Wraps `body` in a RESTART-CASE with a RETRY restart. When invoked, the
 restart will re-execute the body forms until they return a non-NIL value.
@@ -2669,17 +2712,17 @@ Examples:
   
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (export '(@ aand aif alist alist-keys alist-values appendf aprog1
-            array-orientations assoc-value rassoc-value awhen bnd* bnd1
-            contents-array continuable copy-array copy-hash-table dbg dbgl
-            defaccessor accesses digits divf doalist doeseq doesublists dogrid
-            dohash dohashk dohashv dolists dorange dorangei doseq doseqs
+            array-contents array-orientations assoc-value rassoc-value awhen
+            bnd* bnd1 contents-array continuable copy-array copy-hash-table dbg
+            dbgl defaccessor accesses digits divf doalist doeseq doesublists
+            dogrid dohash dohashk dohashv dolists dorange dorangei doseq doseqs
             dosublists enumerate flatten fn hash-table-alist
             hash-table-key-exists-p hash-table-keys hash-table-values if-let
             if-not iota keep-if keep-if-not last-elt lexicographic-predicate
             let1 looping make-keyword memoizing mklist mkstr mulf ncycle
             partition-if partition-if-not epcase plist-keys plist-values pmx pr
             prn prog1-let prs psx random-elt recursively removef repeat
-            retriable rotate-array-clockwise shuffle spr sprn sprs
+            rerank-array retriable rotate-array-clockwise shuffle spr sprn sprs
             string-ends-with-p string-starts-with-p subdivide subseq- symb take
             undefclass undefconstant undefmacro undefmethod undefpackage
             undefparameter undefun undefvar until until-changed until-stable
