@@ -50,20 +50,28 @@
   (loop :for i :being :the :hash-keys :of pots :sum i))
 
 
+(defun normalized-pots-string (pots)
+  "Render POTS, from the minimum to the maximum plant position, as a string of
+`#` (plant) and `.` (empty) characters."
+  (let* ((min (find-min (hset-values pots)))
+         (max (find-max (hset-values pots)))
+         (string (make-string (1+ (- max min)) :initial-element #\.)))
+    (loop :for i :being :the :hash-keys :of pots
+          :do (setf (char string (- i min)) #\#))
+    string))
+
 (defun part2 (input iterations)
-  (flet ((next (pots)
-           (pots-next pots (notes input)))
-         (key (pots)
-           (let ((min (find-min (hset-values pots))))
-             (loop :for i :being :the :hash-keys :of pots :sum (- i min)))))
-    (destructuring-bind (cycles-at cycle-size pots-new)
-        (floyd #'next (pots input) :key #'key)
-      (let* ((base (sum-plant-positions pots-new))
-             (pots-new-next (pots-next pots-new (notes input)))
-             (per-cycle-increment (- (sum-plant-positions pots-new-next) base))
-             (cycles (- iterations cycles-at)))
-        (assert (= cycle-size 1))
-        (+ base (* per-cycle-increment cycles))))))
+  (let ((pots (pots input))
+        (notes (notes input)))
+    (destructuring-bind (start length index)
+        (looping
+          (loop (cycle! (normalized-pots-string pots))
+                (setf pots (pots-next pots notes))))
+      (declare (ignore start))
+      (assert (= length 1))
+      (let* ((base (sum-plant-positions pots))
+             (increment (- (sum-plant-positions (pots-next pots notes)) base)))
+        (+ base (* increment (- iterations index)))))))
 
 
 (define-solution (2018 12) (input parse-input)
