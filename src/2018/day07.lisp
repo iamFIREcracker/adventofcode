@@ -31,11 +31,10 @@
   (sort (copy-seq instructions) #'instruction<))
 
 (defun instruction< (i1 i2)
-  (destructuring-bind (step1 . deps1) i1
-    (destructuring-bind (step2 . deps2) i2
-      (or (< (length deps1) (length deps2))
-          (and (= (length deps1) (length deps2))
-               (char< step1 step2))))))
+  (funcall (lexicographic-predicate
+            #'< (lambda (instruction) (length (cdr instruction)))
+            #'char< #'car)
+           i1 i2))
 
 (defun remove-dependency (instructions dependency)
   (loop :for (step . deps) :in instructions

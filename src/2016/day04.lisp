@@ -10,12 +10,7 @@
   (mapcar #'read-single-room-specification data))
 
 (defun validp (freqs checksum)
-  (setf freqs (sort freqs (lambda (e1 e2)
-                            (destructuring-bind ((c1 . f1) (c2 . f2))
-                                (list e1 e2)
-                              (or (> f1 f2)
-                                  (and (= f1 f2)
-                                       (char< c1 c2)))))))
+  (setf freqs (sort freqs (lexicographic-predicate #'> #'cdr #'char< #'car)))
   (and (<= (length checksum) (length freqs))
        (loop :for e :across checksum
              :for (c) :in freqs

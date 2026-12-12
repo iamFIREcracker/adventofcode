@@ -19,13 +19,8 @@
       (list i1 j1 i2 j2 i3 j3 i4 j4))))
 
 (defun canonicalize (i1 j1 i2 j2 i3 j3 i4 j4)
-  (flet ((point< (p1 p2)
-           (destructuring-bind (i1 j1) p1
-             (destructuring-bind (i2 j2) p2
-               (or (< i1 i2)
-                   (and (= i1 i2)
-                        (< j1 j2)))))))
-    (sort (list (list i1 j1) (list i2 j2) (list i3 j3) (list i4 j4)) #'point<)))
+  (sort (list (list i1 j1) (list i2 j2) (list i3 j3) (list i4 j4))
+        (lexicographic-predicate #'< #'first #'< #'second)))
 
 
 (defun count-squares (&optional

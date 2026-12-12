@@ -108,13 +108,8 @@
 
 
 (defun state-better-p (state other)
-  (destructuring-bind (num-nanobots volume distance) (rest state)
-    (destructuring-bind (o-num-nanobots o-volume o-distance) (rest other)
-      (or (> num-nanobots o-num-nanobots)
-          (and (= num-nanobots o-num-nanobots)
-               (or (< volume o-volume)
-                   (and (= volume o-volume)
-                        (< distance o-distance))))))))
+  (funcall (lexicographic-predicate #'> #'second #'< #'third #'< #'fourth)
+           state other))
 
 (defun box-point-p (box)
   (loop :for (min max) :in box

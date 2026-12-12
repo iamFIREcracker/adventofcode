@@ -79,9 +79,8 @@
   (sort (copy-seq carts) #'complex< :key #'pos))
 
 (defun complex< (c1 c2)
-  (or (> (imagpart c1) (imagpart c2))
-      (and (= (imagpart c1) (imagpart c2))
-           (< (realpart c1) (realpart c2)))))
+  (funcall (lexicographic-predicate #'> #'imagpart #'< #'realpart)
+           c1 c2))
 
 (defun cart-move (cart track)
   (with-slots (pos dir choices) cart

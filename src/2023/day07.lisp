@@ -57,11 +57,10 @@
 
 
 (defun better-hand? (hand1 hand2)
-  (bnd* ((r1 (hand-type-strength hand1))
-         (r2 (hand-type-strength hand2)))
-    (or (< r1 r2)
-        (and (= r1 r2)
-             (stronger-first-card? hand1 hand2)))))
+  (funcall (lexicographic-predicate
+            #'< #'hand-type-strength
+            #'stronger-first-card? #'identity)
+           hand1 hand2))
 
 
 (defun total-winning (&optional (input (list-of-hands)))

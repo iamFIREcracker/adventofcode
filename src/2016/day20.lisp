@@ -10,11 +10,8 @@
   (mapcar #'parse-range data))
 
 (defun range< (range1 range2)
-  (destructuring-bind (left1 right1) range1
-    (destructuring-bind (left2 right2) range2
-      (or (< left1 left2)
-          (and (= left1 left2)
-               (<= right1 right2))))))
+  (funcall (lexicographic-predicate #'< #'first #'< #'second)
+           range1 range2))
 
 (defun merge-overlapping (ranges)
   (let ((sorted (sort (copy-seq ranges) #'range<)))

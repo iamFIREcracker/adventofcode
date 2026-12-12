@@ -1,3 +1,9 @@
+;;;; This file defines no package and is not part of the AOC system: it is
+;;;; loaded into CL-USER (see src/2018/test.lisp).  Before loading it, load
+;;;; the AOC.QUICKUTILS package (from the AOC system, or vendor/quickutils.lisp)
+;;;; and the SPLIT-SEQUENCE library, both of which it references by package
+;;;; prefix.
+
 (defun read-by-line (in)
   (loop for i = (read-line in nil :eof)
       until (eq i :eof)
@@ -46,13 +52,8 @@
                         :collecting (cave-parse-unit cave x y))))
 
 (defun cave-reading-order-p (p1 p2)
-  (let ((x1 (first p1))
-        (y1 (second p1))
-        (x2 (first p2))
-        (y2 (second p2)))
-    (or (< y1 y2)
-        (and (= y1 y2)
-             (< x1 x2)))))
+  (funcall (aoc.quickutils:lexicographic-predicate #'< #'second #'< #'first)
+           p1 p2))
 
 (defun cave-unit-team (u)
   (third u))
@@ -99,14 +100,7 @@
                     (remove-if-not #'(lambda (os)
                                        (gethash (hash-key os) cost-so-far))
                                    open-squares))
-            #'(lambda (wr1 wr2)
-                (let ((d1 (first wr1))
-                      (os1 (second wr1))
-                      (d2 (first wr2))
-                      (os2 (second wr2)))
-                  (or (< d1 d2)
-                      (and (= d1 d2)
-                          (cave-reading-order-p os1 os2)))))))))))
+            (aoc.quickutils:lexicographic-predicate #'< #'first #'cave-reading-order-p #'second)))))))
 
 
 (defun cave-find-enemies (cave u)
@@ -155,19 +149,12 @@
              (format NIL "~d,~d" (first curr) (second curr)))
            (at-target (curr)
              (and (equal (first curr) (first u))
-                  (equal (second curr) (second u))))
-           (comes-first-p (e1 e2)
-             (let ((prio-1 (first e1))
-                   (pos-1 (rest e1))
-                   (prio-2 (first e2))
-                   (pos-2 (rest e2)))
-               (or (< prio-1 prio-2)
-                   (and (= prio-1 prio-2)
-                        (cave-reading-order-p pos-1 pos-2))))))
+                  (equal (second curr) (second u)))))
     (setf (aref cave (second u) (first u)) #\.)
     (let ((frontier (list (list 0 (first target) (second target) 0))) ; priority x y steps
           (cost-so-far (make-hash-table :test 'equal))
-          (come-from (make-hash-table :test 'equal)))
+          (come-from (make-hash-table :test 'equal))
+          (comes-first-p (aoc.quickutils:lexicographic-predicate #'< #'first #'cave-reading-order-p #'rest)))
       (setf (gethash (hash-key target) cost-so-far) 0)
       (loop :while frontier
             :do (let* ((top (pop frontier))
@@ -181,10 +168,11 @@
                   (loop :for next :in (cave-adj-open-squares cave curr)
                         :do (let* ((key (hash-key next)))
                               (when (and (gethash key cost-so-far)
-                                         (comes-first-p (cons steps-next curr)
-                                                        (cons
-                                                          (gethash key cost-so-far)
-                                                          (gethash key come-from))))
+                                         (funcall comes-first-p
+                                                  (cons steps-next curr)
+                                                  (cons
+                                                    (gethash key cost-so-far)
+                                                    (gethash key come-from))))
                                 ;; simply update the prev pointer
                                 ;; everythign else should be all right
                                 (setf (gethash key come-from) curr))
@@ -198,7 +186,7 @@
                                   (setf (gethash key cost-so-far) steps-next
                                         (gethash key come-from) curr
                                         frontier (cons item frontier)
-                                        frontier (sort frontier #'comes-first-p)))))))))))
+                                        frontier (sort frontier comes-first-p)))))))))))
 
 (defun cave-unit-hits (u)
   (fifth u))
@@ -209,12 +197,9 @@
 (defun cave-find-attack-target (cave u)
   (let ((in-range-targets (sort
                             (cave-in-range cave u)
-                            #'(lambda (u1 u2)
-                                (let ((hits-1 (cave-unit-hits u1))
-                                      (hits-2 (cave-unit-hits u2)))
-                                  (or (< hits-1 hits-2)
-                                      (and (= hits-1 hits-2)
-                                            (cave-reading-order-p u1 u2))))))))
+                            (aoc.quickutils:lexicographic-predicate
+                              #'< #'cave-unit-hits
+                              #'cave-reading-order-p #'identity))))
     (first in-range-targets)))
 
 
@@ -675,31 +660,17 @@
          (other-groups (remove-if #'(lambda (attacking) (equal team (eighth attacking))) all-groups))
          (defendant (first
                       (sort other-groups
-                            #'(lambda (a b)
-                                (let ((damage-a (group-damage attacking a))
-                                      (damage-b (group-damage attacking b))
-                                      (ep-a (group-effective-power a))
-                                      (ep-b (group-effective-power b))
-                                      (initiative-a (fifth a))
-                                      (initiative-b (fifth b)))
-                                  (or (> damage-a damage-b)
-                                      (and (= damage-a damage-b)
-                                           (or (> ep-a ep-b)
-                                               (and (= ep-a ep-b)
-                                                    (> initiative-a initiative-b)))))))))))
+                            (aoc.quickutils:lexicographic-predicate
+                              #'> (lambda (group) (group-damage attacking group))
+                              #'> #'group-effective-power
+                              #'> #'fifth)))))
     (if (not (zerop (group-damage attacking defendant)))
       defendant)))
 
 (defun target-selection (all-groups)
   (let* ((selection (sort (copy-seq all-groups)
-                          #'(lambda (a b)
-                              (let ((a-ep (group-effective-power a))
-                                    (b-ep (group-effective-power b))
-                                    (a-initiative (fifth a))
-                                    (b-initiative (fifth b)))
-                                (or (> a-ep b-ep)
-                                    (and (= a-ep b-ep)
-                                         (> a-initiative b-initiative)))))))
+                          (aoc.quickutils:lexicographic-predicate
+                            #'> #'group-effective-power #'> #'fifth)))
          targets
          defendants)
     (loop :for attacking :in selection
