@@ -3,8 +3,8 @@
 
 (defstruct (spell (:type list)) name cost damage heal effect)
 
-(defparameter *spells* '(("Magic Missile" 53  4 0)
-                         ("Drain"         73  2 2)
+(defparameter *spells* '(("Magic Missile" 53  4 0 nil)
+                         ("Drain"         73  2 2 nil)
                          ("Shield"        113 0 0 (6 0   0 7))
                          ("Poison"        173 0 0 (6 0   3 0))
                          ("Recharge"      229 0 0 (5 101 0 0))))
