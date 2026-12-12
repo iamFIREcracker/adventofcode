@@ -1,15 +1,15 @@
 (defpackage :aoc/2016/02 #.cl-user::*aoc-use*)
 (in-package :aoc/2016/02)
 
-(defparameter *keypad-part1* (make-array '(3 3) :initial-contents '("123"
-                                                                    "456"
-                                                                    "789")))
+(defparameter *keypad-part1* (contents-array '("123"
+                                               "456"
+                                               "789")))
 
-(defparameter *keypad-part2* (make-array '(5 5) :initial-contents '("--1--"
-                                                                    "-234-"
-                                                                    "56789"
-                                                                    "-ABC-"
-                                                                    "--D--")))
+(defparameter *keypad-part2* (contents-array '("--1--"
+                                               "-234-"
+                                               "56789"
+                                               "-ABC-"
+                                               "--D--")))
 
 (defun read-single-key-instructions (string)
   (map 'list (lambda (c)

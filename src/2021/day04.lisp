@@ -14,13 +14,7 @@
 (defun parse-boards (data)
   (when data
     (cons
-      (make-array '(5 5)
-                  :initial-contents
-                  (let ((lines (subseq data 1 6)))
-                    (looping
-                      (dolist (s lines)
-                        (let ((row (extract-positive-integers s)))
-                          (collect! row))))))
+      (contents-array (mapcar #'extract-positive-integers (subseq data 1 6)))
       (parse-boards (subseq data 6)))))
 
 

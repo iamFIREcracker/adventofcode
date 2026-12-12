@@ -2,12 +2,10 @@
 (in-package :aoc/2017/19)
 
 (defun parse-tube-map (x)
-  (let ((entry (position #\| (first x)))
-        (height (length x))
-        (width (reduce #'max x :key #'length)))
+  (let ((entry (position #\| (first x))))
     (values (complex entry 0)
             #C(0 -1)
-            (make-array (list height width) :initial-contents x))))
+            (contents-array x))))
 
 (defun tubes-get (tubes pos)
   (let ((y (- (imagpart pos)))

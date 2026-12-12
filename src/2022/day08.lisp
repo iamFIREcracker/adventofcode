@@ -3,11 +3,7 @@
 
 
 (defun parse-map (&optional (strings (uiop:read-file-lines #P"src/2022/day08.txt")))
-  (flet ((char-to-int (c) (- (char-code c) (char-code #\0))))
-    (let* ((rows (mapcar [map 'list #'char-to-int _] strings))
-           (m (length rows))
-           (n (length (car rows))))
-      (make-array (list m n) :initial-contents rows))))
+  (contents-array strings :key #'digit-char-p))
 
 
 (defun part1 (map)

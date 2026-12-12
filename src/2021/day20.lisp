@@ -6,15 +6,10 @@
   (cons (parse-enhancement-algorightm (car data)) (parse-image (cddr data))))
 
 (defun parse-enhancement-algorightm (string)
-  (make-array (length string) :element-type 'bit
-              :initial-contents (loop for ch across string
-                                      collect (as-bit ch))))
+  (contents-array string :rank 1 :key #'as-bit :element-type 'bit))
 
-(defun parse-image (data &aux (rows (length data)) (cols (length (car data))))
-  (make-array (list rows cols) :element-type 'bit
-              :initial-contents (loop for string in data collect
-                                      (loop for ch across string
-                                            collect (as-bit ch)))))
+(defun parse-image (data)
+  (contents-array data :key #'as-bit :element-type 'bit))
 
 (defun as-bit (ch) (if (eql ch #\#) 1 0))
 

@@ -2,8 +2,8 @@
 (in-package :aoc/2021/25)
 
 
-(defun parse-map (lines &aux (rows (length lines)) (cols (length (car lines))))
-  (make-array (list rows cols) :element-type 'character :initial-contents lines))
+(defun parse-map (lines)
+  (contents-array lines :element-type 'character))
 
 
 (defun tick (curr &aux

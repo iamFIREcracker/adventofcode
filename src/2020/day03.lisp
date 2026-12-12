@@ -2,8 +2,7 @@
 (in-package :aoc/2020/03)
 
 (defun parse-map (data)
-  (let ((rows (length data)) (columns (length (first data))))
-    (make-array (list rows columns) :initial-contents data)))
+  (contents-array data))
 
 (defun count-hits (map delta-col delta-row)
   ;; I was previously destructuring `rows` and `cols` inside the for loop:

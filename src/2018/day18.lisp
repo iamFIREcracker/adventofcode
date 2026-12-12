@@ -2,9 +2,7 @@
 (in-package :aoc/2018/18)
 
 (defun parse-area (data)
-  (let ((rows (length data))
-        (cols (length (first data))))
-    (make-array (list rows cols) :initial-contents data)))
+  (contents-array data))
 
 
 (defun part1 (area iterations)

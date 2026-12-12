@@ -2,8 +2,7 @@
 (in-package :aoc/2016/06)
 
 (defun parse-recording (data)
-  (make-array (list (length data) (length (first data)))
-              :initial-contents data))
+  (contents-array data))
 
 (defun array-column (array j)
   (loop :for i :below (array-dimension array 0)

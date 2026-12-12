@@ -6,12 +6,12 @@
 #+#:excluded (parse-input)
 
 
-(defparameter *num-keypad* (make-array (list 4 3) :initial-contents '("789"
-                                                                      "456"
-                                                                      "123"
-                                                                      " 0A")))
-(defparameter *dir-keypad* (make-array (list 2 3) :initial-contents '(" ^A"
-                                                                      "<v>")))
+(defparameter *num-keypad* (contents-array '("789"
+                                             "456"
+                                             "123"
+                                             " 0A")))
+(defparameter *dir-keypad* (contents-array '(" ^A"
+                                             "<v>")))
 
 (defun coords-for (keypad char)
   (destructuring-bind (rows cols) (array-dimensions keypad)
