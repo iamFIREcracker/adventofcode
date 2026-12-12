@@ -50,7 +50,7 @@
             (enqueue (cons start 0) q)
             (while-not (queue-empty-p q)
               (bnd1 (pos . d) (dequeue q)
-                (unless-already-seen (seen pos)
+                (when-not-seen (seen pos)
                   (if (and (not (equal pos start))
                            (member pos all-points :test #'equal))
                     (cache-set start pos d)
@@ -75,12 +75,12 @@
       (looping
         (recursively ((pos start)
                       (d 0))
-          (unless-already-seen (seen pos)
+          (when-not-seen (seen pos)
             (if (equal pos end)
               (maximize! d)
               (doseq ((npos . nd) (assoc-value cache pos))
                 (recur npos (+ d nd))))
-            (unsee)))))))
+            (forget)))))))
 
 
 (defun massage-input (&optional (strings (aoc::read-problem-input 2023 23)))
