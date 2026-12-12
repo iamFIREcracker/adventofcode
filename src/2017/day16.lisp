@@ -24,14 +24,6 @@
                       :name-to-position name-to-position
                       :position-to-name position-to-name)))
 
-(defun copy-dancefloor (df)
-  (let ((name-to-position (copy-hash-table (df-name-to-position df)))
-        (position-to-name (copy-hash-table (df-position-to-name df))))
-    (make-dancefloor% :size (df-size df)
-                      :spun (df-spun df)
-                      :name-to-position name-to-position
-                      :position-to-name position-to-name)))
-
 (defun print-dancefloor (df &aux (size (df-size df)))
   (loop
     :for i :below size
@@ -88,13 +80,12 @@
     (let ((df (make-dancefloor)))
       (print-dancefloor (do-the-dance df data)))
     (let ((df (make-dancefloor)))
-      (destructuring-bind (cycles-at cycle-size df)
-          (floyd (partial-1 #'do-the-dance _ data) df
-                 :copier #'copy-dancefloor
-                 :key #'print-dancefloor
-                 :test 'string=)
-        (let ((remaining (mod (- 1000000000 cycles-at) cycle-size)))
-          (dotimes (n remaining (print-dancefloor df))
-            (do-the-dance df data)))))))
+      (destructuring-bind (start length index)
+          (looping
+            (loop (cycle! (print-dancefloor df))
+                  (do-the-dance df data)))
+        (declare (ignore start))
+        (dotimes (n (mod (- 1000000000 index) length) (print-dancefloor df))
+          (do-the-dance df data))))))
 
 (define-test (2017 16) ("hmefajngplkidocb" "fbidepghmjklcnoa"))
