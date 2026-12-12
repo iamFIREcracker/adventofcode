@@ -29,7 +29,7 @@ jobs:
           then
             enabled=yes
           fi
-          echo "::set-output name=enabled::$enabled"
+          echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
       - id: set-deps-versions
         name: Set dependencies versions
         run: |
@@ -43,9 +43,9 @@ jobs:
             asdf_version=latest
             qlot_version=latest
           fi
-          echo "::set-output name=roswell-version::$roswell_version"
-          echo "::set-output name=asdf-version::$asdf_version"
-          echo "::set-output name=qlot-version::$qlot_version"
+          echo "roswell-version=$roswell_version" >> "$GITHUB_OUTPUT"
+          echo "asdf-version=$asdf_version" >> "$GITHUB_OUTPUT"
+          echo "qlot-version=$qlot_version" >> "$GITHUB_OUTPUT"
 
   tests:
     needs: ci-config
@@ -67,12 +67,14 @@ jobs:
     name: tests [lisp=${{ matrix.lisp }}]
     runs-on: ubuntu-latest
     steps:
-      - uses: 40ants/setup-lisp@v2
+      - uses: 40ants/setup-lisp@v4
         with:
           roswell-version: ${{ needs.ci-config.outputs.roswell-version }}
           asdf-version: ${{ needs.ci-config.outputs.asdf-version }}
           qlot-version: ${{ needs.ci-config.outputs.qlot-version }}
-      - uses: actions/checkout@v2
+          # The cache steps use actions/cache@v4, which still runs on Node.js 20.
+          cache: false
+      - uses: actions/checkout@v7
       - name: Install GLPK
         run: sudo apt-get update && sudo apt-get install -y libglpk-dev
         shell: bash
@@ -97,12 +99,14 @@ jobs:
     name: report-warnings [lisp=${{ matrix.lisp }}]
     runs-on: ubuntu-latest
     steps:
-      - uses: 40ants/setup-lisp@v2
+      - uses: 40ants/setup-lisp@v4
         with:
           roswell-version: ${{ needs.ci-config.outputs.roswell-version }}
           asdf-version: ${{ needs.ci-config.outputs.asdf-version }}
           qlot-version: ${{ needs.ci-config.outputs.qlot-version }}
-      - uses: actions/checkout@v2
+          # The cache steps use actions/cache@v4, which still runs on Node.js 20.
+          cache: false
+      - uses: actions/checkout@v7
       - name: Install GLPK
         run: sudo apt-get update && sudo apt-get install -y libglpk-dev
         shell: bash
