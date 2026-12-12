@@ -1,6 +1,11 @@
 (pushnew (merge-pathnames (parse-namestring "vendor/cl-classified/")
            *default-pathname-defaults*)
          asdf:*central-registry*)
+;; The only copy of net.matteolandi.utils (MLUTILS and :MLUTILS-SYNTAX) aoc
+;; loads; classified depends on it too.
+(pushnew (merge-pathnames (parse-namestring "vendor/mlutils/")
+           *default-pathname-defaults*)
+         asdf:*central-registry*)
 
 (defclass auto-module (module)
   ((file-cache :initform (make-hash-table))))
@@ -26,6 +31,7 @@
   :serial t
   :depends-on (
 
+              #:net.matteolandi.utils
               #:classified
               #:1am
               #:cl-ppcre
@@ -41,9 +47,7 @@
   ((:module "vendor"
     :serial t
     :components ((:file "quickutils-package")
-                 (:file "quickutils")
-                 (:module "mlsyntax" :serial t
-                      :components ((:file "mlsyntax")))))
+                 (:file "quickutils")))
    (:module "upstream"
     :serial t
     :components ((:file "quickutils-local")

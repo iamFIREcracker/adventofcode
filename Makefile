@@ -9,24 +9,29 @@ all: vendor
 .PHONY: vendor
 vendor: quickutils
 
-.PHONY: mlsyntax
-mlsyntax:
-	mkdir -p vendor/mlsyntax
-	cp ~/Workspace/mlutils/mlsyntax.lisp vendor/mlsyntax/
+# The only copy of net.matteolandi.utils that aoc loads: cl-classified depends
+# on it too, and finds it here (see aoc.asd).
+.PHONY: mlutils
+mlutils:
+	mkdir -p vendor/mlutils
+	cp ~/Workspace/mlutils/net.matteolandi.utils.asd                   vendor/mlutils/
+	cp ~/Workspace/mlutils/mlutils-package.lisp                        vendor/mlutils/
+	cp ~/Workspace/mlutils/mlsyntax.lisp                               vendor/mlutils/
+	cp ~/Workspace/mlutils/mlutils.lisp                                vendor/mlutils/
+	cp ~/Workspace/mlutils/doc.lisp                                    vendor/mlutils/
+	cp ~/Workspace/mlutils/mlutils-reference.lisp                      vendor/mlutils/
 
 .PHONY: quickutils
 quickutils:
 	cd vendor && sbclw --noinform --load "make-quickutils.lisp"  --non-interactive
 
+# cl-encrypted's own copy of net.matteolandi.utils (vendor/ml/) is deliberately
+# not vendored: classified loads the one in vendor/mlutils instead.
 .PHONY: cl-classified
 cl-classified:
 	mkdir -p vendor/cl-classified
 	cp ~/Workspace/cl-encrypted/classified.asd                         vendor/cl-classified/
 	cp ~/Workspace/cl-encrypted/encrypted.lisp                         vendor/cl-classified/
-	cp ~/Workspace/cl-encrypted/vendor/ml/mlsyntax.lisp                vendor/cl-classified/vendor/ml/
-	cp ~/Workspace/cl-encrypted/vendor/ml/mlutils-package.lisp         vendor/cl-classified/vendor/ml/
-	cp ~/Workspace/cl-encrypted/vendor/ml/mlutils.lisp                 vendor/cl-classified/vendor/ml/
-	cp ~/Workspace/cl-encrypted/vendor/ml/net.matteolandi.utils.asd    vendor/cl-classified/vendor/ml/
 
 # Start -----------------------------------------------------------------------
 .PHONY: start

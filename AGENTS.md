@@ -17,7 +17,10 @@ make test-ros           # Same, through Roswell
 make report-warnings    # Report compiler warnings
 ```
 
-`make vendor` regenerates `vendor/quickutils.lisp`.
+`make vendor` regenerates `vendor/quickutils.lisp`.  `make mlutils` re-vendors
+`vendor/mlutils` from ~/Workspace/mlutils: the only copy of MLUTILS and
+`:MLUTILS-SYNTAX` loaded (classified uses it too; `make cl-classified` does not
+vendor cl-encrypted's own copy).
 
 ## Issue Tracking
 
