@@ -72,6 +72,9 @@ jobs:
           asdf-version: ${{ needs.ci-config.outputs.asdf-version }}
           qlot-version: ${{ needs.ci-config.outputs.qlot-version }}
       - uses: actions/checkout@v2
+      - name: Install GLPK
+        run: sudo apt-get update && sudo apt-get install -y libglpk-dev
+        shell: bash
       - run: make lisp-info-ros
       - run: make test-ros
         continue-on-error: ${{ matrix.experimental }}
@@ -98,6 +101,9 @@ jobs:
           asdf-version: ${{ needs.ci-config.outputs.asdf-version }}
           qlot-version: ${{ needs.ci-config.outputs.qlot-version }}
       - uses: actions/checkout@v2
+      - name: Install GLPK
+        run: sudo apt-get update && sudo apt-get install -y libglpk-dev
+        shell: bash
       - run: make lisp-info-ros
       - run: make report-warnings-ros
         continue-on-error: true # XXX not ready for this yet. Stil...
