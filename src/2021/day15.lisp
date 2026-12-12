@@ -2,14 +2,11 @@
 (in-package :aoc/2021/15)
 
 
-(defun parse-risk-levels (data &aux (levels (make-hash-table :test 'equal)))
-  (loop for row below (length data)
-        for string in data do
-        (loop for col below (length string)
-              for ch across string do
-              (setf (gethash (list row col) levels)
-                    (- (char-code ch) (char-code #\0)))))
-  levels)
+(defun parse-risk-levels (data)
+  (looping (:hash-table :test 'equal)
+    (dogrid (row col ch data)
+      (setf (gethash! (list row col))
+            (- (char-code ch) (char-code #\0))))))
 
 
 (defun lowest-risk (levels &aux

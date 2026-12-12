@@ -2,14 +2,11 @@
 (in-package :aoc/2021/11)
 
 
-(defun parse-octopuses (data &aux (octopuses (make-hash-table :test 'equal)))
-  (loop for r below (length data)
-        for string in data do
-        (loop for c below (length string)
-              for ch across string do
-              (setf (gethash (list r c) octopuses)
-                    (- (char-code ch) (char-code #\0)))))
-  octopuses)
+(defun parse-octopuses (data)
+  (looping (:hash-table :test 'equal)
+    (dogrid (r c ch data)
+      (setf (gethash! (list r c))
+            (- (char-code ch) (char-code #\0))))))
 
 
 (defun flash-dance (octopuses &aux

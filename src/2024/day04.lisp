@@ -2,11 +2,9 @@
 (in-package :aoc/2024/04)
 
 (defun parse-grid (&optional (strings (uiop:read-file-lines #P"src/2024/day04.txt")))
-  (let1 grid (make-hash-table :test 'equal)
-    (doeseq (i s strings)
-      (doeseq (j ch s)
-        (setf (@ grid (list i j)) ch)))
-    grid))
+  (looping (:hash-table :test 'equal)
+    (dogrid (i j ch strings)
+      (setf (gethash! (list i j)) ch))))
 #+#:excluded (parse-grid)
 
 (defparameter *xmas-patterns*

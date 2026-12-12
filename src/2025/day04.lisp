@@ -2,10 +2,9 @@
 (in-package :aoc/2025/04)
 
 (defun read-grid (&optional (strings (uiop:read-file-lines #P"src/2025/day04.txt")))
-  (prog1-let grid (make-hash-table :test 'equal)
-    (doeseq (i s strings)
-      (doeseq (j ch s)
-        (setf (gethash (list i j) grid) ch)))))
+  (looping (:hash-table :test 'equal)
+    (dogrid (i j ch strings)
+      (setf (gethash! (list i j)) ch))))
 
 
 (defun find-accessible-rolls (&optional (grid (read-grid)))

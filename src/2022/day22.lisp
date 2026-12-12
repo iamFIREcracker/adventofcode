@@ -20,10 +20,9 @@
          (row-max (make-hash-table))
          (col-min (make-hash-table))
          (col-max (make-hash-table)))
-    (loop for s in lines for row from 1 do
-          (loop for ch across s for col from 1 do
-                (when (find ch ".#")
-                  (setf (gethash (list row col) cells) ch))))
+    (dogrid (row col ch lines)
+      (when (find ch ".#")
+        (setf (gethash (list (1+ row) (1+ col)) cells) ch)))
     (loop for row from 1 upto rows
           for row-col-min = (loop for col from 1 upto cols
                                   when (gethash (list row col) cells) return col)

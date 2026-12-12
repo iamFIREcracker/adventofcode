@@ -34,10 +34,9 @@
   (bnd1 numbers-map (parse-all-numbers strings)
     (remove-duplicates
       (looping
-        (doeseq (i s strings)
-          (doeseq (j ch s)
-            (when (symbol-char-p ch)
-              (append! (surrounding-numbers numbers-map i j))))))
+        (dogrid (i j ch strings)
+          (when (symbol-char-p ch)
+            (append! (surrounding-numbers numbers-map i j)))))
       :test #'equal)))
 
 
@@ -46,12 +45,11 @@
 (defun gears (&optional (strings (uiop:read-file-lines #P"src/2023/day03.txt")))
   (bnd* ((numbers-map (parse-all-numbers strings)))
     (looping
-      (doeseq (i s strings)
-        (doeseq (j ch s)
-          (when (gear-char-p ch)
-            (bnd1 numbers (surrounding-numbers numbers-map i j)
-              (when (= (length numbers) 2)
-                (collect! numbers)))))))))
+      (dogrid (i j ch strings)
+        (when (gear-char-p ch)
+          (bnd1 numbers (surrounding-numbers numbers-map i j)
+            (when (= (length numbers) 2)
+              (collect! numbers))))))))
 
 (defun gear-ratio (numbers)
   (destructuring-bind (n1 n2) numbers

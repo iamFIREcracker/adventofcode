@@ -17,22 +17,21 @@
   (let* ((rows (array-dimension area 0))
          (cols (array-dimension area 1))
          (next (make-array (list rows cols))))
-    (loop :for r :below rows :do
-          (loop for c :below cols :do
-                (loop :with open = 0 :and trees = 0 :and lumby = 0
-                      :for rr :from (max (1- r) 0) :upto (min (1+ r) (1- rows)) :do
-                      (loop :for cc :from (max (1- c) 0) :upto (min (1+ c) (1- cols))
-                            :unless (and (= rr r) (= cc c)) :do
-                            (ecase (aref area rr cc)
-                              (#\. (incf open))
-                              (#\| (incf trees))
-                              (#\# (incf lumby))))
-                      :finally (setf (aref next r c)
-                                     (ecase (aref area r c)
-                                       (#\. (if (>= trees 3) #\| #\.))
-                                       (#\| (if (>= lumby 3) #\# #\|))
-                                       (#\# (if (and (>= lumby 1) (>= trees 1))
-                                              #\# #\.)))))))
+    (dogrid (r c ch area)
+      (loop :with open = 0 :and trees = 0 :and lumby = 0
+            :for rr :from (max (1- r) 0) :upto (min (1+ r) (1- rows)) :do
+            (loop :for cc :from (max (1- c) 0) :upto (min (1+ c) (1- cols))
+                  :unless (and (= rr r) (= cc c)) :do
+                  (ecase (aref area rr cc)
+                    (#\. (incf open))
+                    (#\| (incf trees))
+                    (#\# (incf lumby))))
+            :finally (setf (aref next r c)
+                           (ecase ch
+                             (#\. (if (>= trees 3) #\| #\.))
+                             (#\| (if (>= lumby 3) #\# #\|))
+                             (#\# (if (and (>= lumby 1) (>= trees 1))
+                                    #\# #\.))))))
     next))
 
 

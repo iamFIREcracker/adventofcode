@@ -8,13 +8,8 @@
 
 (defun make-eris (data &aux (tiles (make-hash-table)))
   (prog1 (make-eris% :tiles tiles)
-    (loop
-      :for str :in data
-      :for i = 0 :then (1+ i)
-      :do (loop
-            :for c :across str
-            :for j = 0 :then (1+ j)
-            :do (hash-table-insert tiles (complex j (- i)) c)))))
+    (dogrid (i j c data)
+      (hash-table-insert tiles (complex j (- i)) c))))
 
 (defun copy-eris (e)
   (make-eris% :tiles (copy-hash-table (tiles e))))

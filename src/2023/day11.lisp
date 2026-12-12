@@ -22,12 +22,11 @@
                             (dorange (jj 0 j)
                               (count! (every [char= _ #\.] (col jj)))))))
       ; parse galaxies, keeping track of expansions
-      (doeseq (i s strings)
-        (doeseq (j ch s)
-          (when (char= ch #\# )
-            (bnd* ((ii (+ i (* (aref di i) (1- expansion-size))))
-                   (jj (+ j (* (aref dj j) (1- expansion-size)))))
-              (setf (gethash (list ii jj) image) ch)))))
+      (dogrid (i j ch strings)
+        (when (char= ch #\# )
+          (bnd* ((ii (+ i (* (aref di i) (1- expansion-size))))
+                 (jj (+ j (* (aref dj j) (1- expansion-size)))))
+            (setf (gethash (list ii jj) image) ch))))
       image)))
 
 

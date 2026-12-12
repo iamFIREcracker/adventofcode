@@ -2,14 +2,9 @@
 (in-package :aoc/2020/11)
 
 (defun parse-layout (data)
-  (let* ((layout (make-hash-table))
-         (row 0)
-         pos)
-    (dolist (string data layout)
-      (dotimes (col (length string))
-        (setf pos (complex col row)
-              (gethash pos layout) (char string col)))
-      (incf row))))
+  (looping
+    (dogrid (row col ch data)
+      (setf (gethash! (complex col row)) ch))))
 
 (defparameter *neighbors-deltas* '(#C(-1 -1) #C(0 -1) #C(1 -1) #C(-1 0) #C(1 0) #C(-1 1) #C(0 1) #C(1 1)))
 

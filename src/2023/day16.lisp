@@ -6,9 +6,8 @@
   (bnd* ((rows (length strings))
          (cols (length (first strings)))
          (map (make-hash-table :test 'equal)))
-    (doeseq (i s strings)
-      (doeseq (j ch s)
-        (setf (gethash (list i j) map) ch)))
+    (dogrid (i j ch strings)
+      (setf (gethash (list i j) map) ch))
     (list map rows cols)))
 
 (defun move-straight (pos dir) (mapcar #'+ pos dir))

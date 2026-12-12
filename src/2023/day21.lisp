@@ -13,11 +13,10 @@
          (cols (length (first strings)))
          (map (make-hash-table :test 'equal))
          (start))
-    (doeseq (i s strings)
-      (doeseq (j ch s)
-        (setf (gethash (list i j) map) ch)
-        (when (char= ch #\S)
-          (setf start (list i j)))))
+    (dogrid (i j ch strings)
+      (setf (gethash (list i j) map) ch)
+      (when (char= ch #\S)
+        (setf start (list i j))))
     (list map start rows cols)))
 
 

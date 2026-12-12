@@ -1,16 +1,10 @@
 (defpackage :aoc/2019/18 #.cl-user::*aoc-use*)
 (in-package :aoc/2019/18)
 
-(defun read-map (data &aux (map (make-hash-table)))
-  (prog1 map
-    (loop
-      :for str :in data
-      :for i = 0 :then (1- i)
-      :do (loop
-            :for c :across str
-            :for j = 0 :then (1+ j)
-            :for pos = (complex j i)
-            :do (hash-table-insert map pos c)))))
+(defun read-map (data)
+  (looping
+    (dogrid (i j c data)
+      (setf (gethash! (complex j (- i))) c))))
 
 (defstruct state robots collected)
 

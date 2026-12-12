@@ -19,13 +19,12 @@
          (map (make-array (list n m)))
          start
          end)
-    (loop for s in strings for i from 0 do
-          (loop for ch across s for j from 0 do
-                (if (char= ch #\S) (setf start (list i j)
-                                         (aref map i j) -1)
-                  (if (char= ch #\E) (setf end (list i j)
-                                           (aref map i j) 25)
-                    (setf (aref map i j) (- (char-code ch) (char-code #\a)))))))
+    (dogrid (i j ch strings)
+      (if (char= ch #\S) (setf start (list i j)
+                               (aref map i j) -1)
+        (if (char= ch #\E) (setf end (list i j)
+                                 (aref map i j) 25)
+          (setf (aref map i j) (- (char-code ch) (char-code #\a))))))
     (list map start end)))
 #+#:excluded (parse-map)
 (- (char-code #\b) (char-code #\a))

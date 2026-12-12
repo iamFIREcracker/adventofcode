@@ -2,12 +2,10 @@
 (in-package :aoc/2022/23)
 
 (defun grid (&optional (file #P"src/2022/day23.txt"))
-  (bnd1 grid (make-hash-table :test 'equal)
-    (loop for string in (uiop:read-file-lines file) for row from 0 do
-          (loop for ch across string for col from 0 do
-                (when (char= ch #\# )
-                  (setf (gethash (list row col) grid) t))))
-    grid))
+  (looping (:hash-table :test 'equal)
+    (dogrid (row col ch (uiop:read-file-lines file))
+      (when (char= ch #\# )
+        (setf (gethash! (list row col)) t)))))
 
 (defparameter *nhood-d1-list* '((-1 0) (0 1) (1 0) (0 -1) (-1 1) (1 1) (1 -1) (-1 -1)))
 

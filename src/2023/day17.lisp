@@ -19,9 +19,8 @@
   (bnd* ((rows (length strings))
          (cols (length (first strings)))
          (map (make-hash-table :test 'equal)))
-    (doeseq (i s strings)
-      (doeseq (j ch s)
-        (setf (gethash (list i j) map) (parse-integer (mkstr ch)))))
+    (dogrid (i j ch strings)
+      (setf (gethash (list i j) map) (parse-integer (mkstr ch))))
     (list map rows cols)))
 
 

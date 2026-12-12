@@ -2,11 +2,9 @@
 (in-package :aoc/2020/17)
 
 (defun parse-coords (data)
-  (let* ((width (length (first data)))
-         (height (length data)))
-    (loop for y upto height for row in data nconc
-          (loop for x upto width for c across row
-                when (eql c #\#) collect (list x y 0)))))
+  (looping
+    (dogrid (y x c data)
+      (when (eql c #\#) (collect! (list x y 0))))))
 
 (defparameter *neighbors-deltas* nil)
 

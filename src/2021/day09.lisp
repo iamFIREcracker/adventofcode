@@ -2,14 +2,11 @@
 (in-package :aoc/2021/09)
 
 
-(defun parse-heights (data &aux (heights (make-hash-table :test 'equal)))
-  (loop for r below (length data)
-        for string in data do
-        (loop for c below (length string)
-              for ch across string do
-              (setf (gethash (list r c) heights)
-                    (- (char-code ch) (char-code #\0)))))
-  heights)
+(defun parse-heights (data)
+  (looping (:hash-table :test 'equal)
+    (dogrid (r c ch data)
+      (setf (gethash! (list r c))
+            (- (char-code ch) (char-code #\0))))))
 
 
 (defun part1 (heights)

@@ -3,10 +3,9 @@
 
 
 (defun parse-input (&optional (strings (uiop:read-file-lines #P"src/2024/day10.txt")))
-  (prog1-let map (make-hash-table :test 'equal)
-    (doeseq (i s strings)
-      (doeseq (j ch s)
-        (setf (gethash (list i j) map) (- (char-code ch) (char-code #\0)))))))
+  (looping (:hash-table :test 'equal)
+    (dogrid (i j ch strings)
+      (setf (gethash! (list i j)) (- (char-code ch) (char-code #\0))))))
 #+#:excluded (parse-input)
 
 

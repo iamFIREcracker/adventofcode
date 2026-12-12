@@ -12,12 +12,11 @@
          (cols (length (first strings)))
          (rocks (make-hash-table :test 'equal))
          (walls (make-hash-table :test 'equal)))
-    (doeseq (i s strings)
-      (doeseq (j ch s)
-        (when (char= ch #\O)
-          (setf (gethash (list i j) rocks) ch))
-        (when (char= ch #\#)
-          (setf (gethash (list i j) walls) ch))))
+    (dogrid (i j ch strings)
+      (when (char= ch #\O)
+        (setf (gethash (list i j) rocks) ch))
+      (when (char= ch #\#)
+        (setf (gethash (list i j) walls) ch)))
     (list rocks walls rows cols)))
 
 

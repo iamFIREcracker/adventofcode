@@ -4,10 +4,9 @@
 
 (defun read-input (&optional (strings (uiop:read-file-lines #P"src/2026/day03.txt")))
   (let1 map (make-hash-table :test 'equal)
-    (doeseq (i s strings)
-      (doeseq (j ch s)
-        (when (char= ch #\#)
-          (setf (gethash (list i j) map) t))))
+    (dogrid (i j ch strings)
+      (when (char= ch #\#)
+        (setf (gethash (list i j) map) t)))
     (list map (length strings))))
 
 

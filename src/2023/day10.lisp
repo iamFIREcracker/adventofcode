@@ -16,11 +16,10 @@
          start
          dirs)
     ;; Load input into a hash-table, and record where the start is
-    (doeseq (i s strings)
-      (doeseq (j ch s)
-        (setf (gethash (list i j) map) ch)
-        (if (char= ch #\S)
-          (setf start (list i j)))))
+    (dogrid (i j ch strings)
+      (setf (gethash (list i j) map) ch)
+      (if (char= ch #\S)
+        (setf start (list i j))))
     ;; Figure out what the possible starting directions might be
     (doseq ((dir next) `((,*east* "-7J") (,*south* "|LJ") (,*west* "-LF") (,*north* "|7F")))
       (if (find (gethash (move-straight start dir) map) next)

@@ -8,10 +8,9 @@
          (rows (- (length lines) 2))
          (cols (- (length (car lines)) 2))
          (blizzards (make-hash-table :test 'equal)))
-    (loop for row from 0 for s in (subseq lines 1 (1+ rows)) do
-          (loop for col from 0 for ch across (subseq s 1 (1+ cols))
-                unless (char= ch #\.) do (setf (gethash (list row col) blizzards)
-                                               (parse-direction ch))))
+    (dogrid (row col ch (mapcar [subseq _ 1 (1+ cols)] (subseq lines 1 (1+ rows))))
+      (unless (char= ch #\.) (setf (gethash (list row col) blizzards)
+                                   (parse-direction ch))))
     (make-valley :blizzards blizzards
                  :rows rows
                  :cols cols)))

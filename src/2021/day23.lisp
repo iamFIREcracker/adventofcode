@@ -9,15 +9,14 @@
                                               :element-type 'character
                                               :initial-element #\Space))
                           rooms)
-  (loop for row from 0 for string in lines do
-        (loop for col from 0 for ch across string do
-              (setf (aref burrow row col) ch)
-              (when (and (< 1 row (1- rows)) (member col '(3 5 7 9)))
-                (let* ((type (case col (3 #\A) (5 #\B) (7 #\C) (9 #\D)))
-                       (existing (assoc type rooms)))
-                  (if existing
-                    (push (list row col) (second existing))
-                    (push (list type (list (list row col))) rooms))))))
+  (dogrid (row col ch lines)
+    (setf (aref burrow row col) ch)
+    (when (and (< 1 row (1- rows)) (member col '(3 5 7 9)))
+      (let* ((type (case col (3 #\A) (5 #\B) (7 #\C) (9 #\D)))
+             (existing (assoc type rooms)))
+        (if existing
+          (push (list row col) (second existing))
+          (push (list type (list (list row col))) rooms)))))
   (cons burrow rooms))
 (defun siderooms (rooms type) (second (assoc type rooms)))
 

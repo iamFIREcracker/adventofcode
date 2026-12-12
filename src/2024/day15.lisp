@@ -7,10 +7,9 @@
 (defun parse-input (&optional (strings (uiop:read-file-lines #P"src/2024/day15.txt")))
   (destructuring-bind (warehouse moves) (split-sequence:split-sequence "" strings :test 'string=)
     (list (prog1-let x (make-warehouse :grid (make-hash-table :test 'equal))
-            (doeseq (i s warehouse)
-              (doeseq (j ch s)
-                (setf (gethash (list i j) ~x.grid) ch)
-                (if (char= ch #\@) (setf ~x.robot (list i j))))))
+            (dogrid (i j ch warehouse)
+              (setf (gethash (list i j) ~x.grid) ch)
+              (if (char= ch #\@) (setf ~x.robot (list i j)))))
           (looping
             (dolist (s moves)
               (doseq (ch s)

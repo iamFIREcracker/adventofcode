@@ -14,10 +14,9 @@
   (bnd* ((rows (length strings))
          (cols (length (first strings)))
          (map (make-hash-table :test 'equal)))
-    (doeseq (i s strings)
-      (doeseq (j ch s)
-        (when (find ch ".^>v<")
-          (setf (gethash (list i j) map) ch))))
+    (dogrid (i j ch strings)
+      (when (find ch ".^>v<")
+        (setf (gethash (list i j) map) ch)))
     (list map (list 0 1) (list (1- rows) (- cols 2)))))
 
 
