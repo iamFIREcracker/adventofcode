@@ -38,7 +38,7 @@
                    (flet ((add-first (addend list)
                             (loop for (v . to-the-right) on list
                                   collect (if (numberp v) (+ v addend) v) into vv
-                                  when (numberp v) append to-the-right into vv and return vv
+                                  when (numberp v) return (append vv to-the-right)
                                   finally (return vv))))
                      (return
                        (append

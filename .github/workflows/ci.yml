@@ -54,8 +54,8 @@ jobs:
     strategy:
       fail-fast: false # Let the workflow continue as much as possible
       matrix:
-        # Same SBCL as `make test` (sbclw); newer releases fail some days.
-        lisp: [ sbcl-bin/2.6.2 ]
+        # Same SBCL as `make test` (sbclw).
+        lisp: [ sbcl-bin/2.6.11 ]
         experimental: [ false ]
     env:
       LISP: ${{ matrix.lisp }}
@@ -89,8 +89,8 @@ jobs:
     strategy:
       fail-fast: false # Let the workflow continue as much as possible
       matrix:
-        # Same SBCL as `make test` (sbclw); newer releases fail some days.
-        lisp: [ sbcl-bin/2.6.2 ]
+        # Same SBCL as `make test` (sbclw).
+        lisp: [ sbcl-bin/2.6.11 ]
     env:
       LISP: ${{ matrix.lisp }}
     defaults:
