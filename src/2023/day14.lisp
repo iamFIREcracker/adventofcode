@@ -56,25 +56,20 @@
   (move *east* #'east-first? input))
 
 (defun spin-cycle (n &optional (input (parse-input)))
-  (destructuring-bind (cycles-at cycle-size input)
-      (floyd #'cycle input
-             :copier (lambda (state)
-                       (destructuring-bind (rocks walls rows cols) state
-                         (list (copy-hash-table rocks)
-                               walls
-                               rows
-                               cols)))
-             :key (lambda (state)
-                    (destructuring-bind (rocks _ rows cols) state
-                      (declare (ignore _))
-                      (looping
-                        (dorange (i 0 rows)
-                          (dorange (j 0 cols)
-                            (when (gethash (list i j) rocks)
-                              (collect! (list i j))))))))
-             :test 'equalp)
-    (bnd1 rem-steps (rem (- n cycles-at) cycle-size)
-      (repeat rem-steps
+  (flet ((rocks-key (state)
+           (destructuring-bind (rocks _ rows cols) state
+             (declare (ignore _))
+             (looping
+               (dorange (i 0 rows)
+                 (dorange (j 0 cols)
+                   (when (gethash (list i j) rocks)
+                     (collect! (list i j)))))))))
+    (destructuring-bind (start length index)
+        (looping
+          (loop (cycle! (rocks-key input))
+                (cycle input)))
+      (declare (ignore start))
+      (repeat (mod (- n index) length)
         (cycle input))
       input)))
 
