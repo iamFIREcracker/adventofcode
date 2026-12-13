@@ -217,8 +217,10 @@
                        ; (print-tower (tower state) rock)
                          ; (break)
                        (return state-next)))))))))
-      (floyd #'next-step (make-state :move -1 :shape -1 :height 0 :tower (make-hash-table :test 'equal))
-             :key #'state-key :test 'equal)
+      (let ((state (make-state :move -1 :shape -1 :height 0 :tower (make-hash-table :test 'equal))))
+        (looping
+          (loop (cycle! (state-key state))
+                (setf state (next-step state)))))
     (loop with state = (make-state :move -1 :shape -1 :height 0 :tower (make-hash-table :test 'equal))
           repeat 2022 do (setf state (next-step state))
           finally (return (height state)))))
@@ -247,22 +249,25 @@
                        ; (print-tower (tower state) rock)
                        ; (break)
                        (return state-next)))))))))
-    (destructuring-bind (cycles-at cycle-size loop-state)
-        (floyd #'next-step (make-state :move -1 :shape -1 :height 0 :tower (make-hash-table :test 'equal))
-               :key #'state-key :test 'equal)
-      (pr loop-state)
-      (bnd1 delta-height (loop with state = loop-state
-                               repeat cycle-size do (setf state (next-step state))
-                               finally (return (- (height state) (height loop-state))))
-        (pr delta-height)
-        (let ((rem-cycles (floor (- 1000000000000 cycles-at) cycle-size))
-              (rem-steps (rem (- 1000000000000 cycles-at) cycle-size)))
-          (+
-            (height loop-state)
-            (* delta-height rem-cycles)
-            (loop with state = loop-state
-                  repeat rem-steps do (setf state (next-step state))
-                  finally (return (- (height state) (height loop-state))))))))))
+    (let ((loop-state (make-state :move -1 :shape -1 :height 0 :tower (make-hash-table :test 'equal))))
+      (destructuring-bind (start length index)
+          (looping
+            (loop (cycle! (state-key loop-state))
+                  (setf loop-state (next-step loop-state))))
+        (declare (ignore start))
+        (pr loop-state)
+        (bnd1 delta-height (loop with state = loop-state
+                                 repeat length do (setf state (next-step state))
+                                 finally (return (- (height state) (height loop-state))))
+          (pr delta-height)
+          (let ((rem-cycles (floor (- 1000000000000 index) length))
+                (rem-steps (rem (- 1000000000000 index) length)))
+            (+
+              (height loop-state)
+              (* delta-height rem-cycles)
+              (loop with state = loop-state
+                    repeat rem-steps do (setf state (next-step state))
+                    finally (return (- (height state) (height loop-state)))))))))))
 
 (defun tower-height (tower)
   (loop for (row col) being the hash-keys of tower maximize row))
