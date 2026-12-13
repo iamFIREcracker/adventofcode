@@ -53,7 +53,7 @@
     (search-cost (bfs end
                      :goalp [= (aref map (car _) (cadr _)) 0]
                      :test 'equal
-                     :neighbors [neighbors map _]))))
+                     :neighbors [neighbors2 map _]))))
 
 (defun neighbors2 (map state)
   (destructuring-bind (i j) state
