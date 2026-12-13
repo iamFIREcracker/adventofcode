@@ -161,13 +161,11 @@
 
 (define-solution (2019 24) (data)
   (values
-    (destructuring-bind (cycles-at cycle-size e)
-        (floyd #'eris-evolve
-               (make-eris data)
-               :key #'tiles
-               :test 'equalp)
-      (declare (ignore cycles-at cycle-size))
-      (biodiversity-rating e))
+    (let ((eris (make-eris data)))
+      (looping
+        (loop (cycle! (biodiversity-rating eris))
+              (setf eris (eris-evolve eris))))
+      (biodiversity-rating eris))
     (loop
       :for n :from 0 :upto 200
       :for re = (make-recursive-eris data) :then (recursive-eris-evolve re)
