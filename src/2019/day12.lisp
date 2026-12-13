@@ -11,10 +11,6 @@
 (defun make-moon (pos)
   (make-moon% :pos pos :vel (list 0 0 0)))
 
-(defun copy-moon (m)
-  (make-moon% :pos (copy-list (m-pos m))
-              :vel (copy-list (m-vel m))))
-
 (defun read-moon (str &aux (parts (split-sequence:split-sequence #\= str)))
   (make-moon (list
                (parse-integer (nth 1 parts) :junk-allowed T)
@@ -43,9 +39,6 @@
              (:conc-name u-))
   moons)
 
-(defun copy-universe (u)
-  (make-universe :moons (mapcar #'copy-moon (u-moons u))))
-
 (defun read-universe (data)
   (make-universe :moons (mapcar #'read-moon data)))
 
@@ -69,14 +62,12 @@
              (dolist (m (u-moons u))
                (gather (nth axis (m-pos m)))
                (gather (nth axis (m-vel m)))))))
-    (destructuring-bind (cycles-at cycle-size u)
-        (floyd #'universe-tick
-               u
-               :copier #'copy-universe
-               :key (partial-1 #'by-axis)
-               :test 'equal)
-      (declare (ignore cycles-at u))
-      cycle-size)))
+    (destructuring-bind (start length index)
+        (looping
+          (loop (cycle! (by-axis u))
+                (universe-tick u)))
+      (declare (ignore start index))
+      length)))
 
 (define-solution (2019 12) (data)
   (values
