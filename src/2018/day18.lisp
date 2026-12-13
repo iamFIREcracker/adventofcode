@@ -41,10 +41,12 @@
 
 
 (defun part2 (area)
-  (destructuring-bind (cycles-at cycle-size area-new)
-      (floyd #'area-next area :test 'equalp)
-    (let ((remaining (rem (- 1000000000 cycles-at) cycle-size)))
-      (part1 area-new remaining))))
+  (destructuring-bind (start length index)
+      (looping (:hash-table :test 'equalp)
+        (loop (cycle! area)
+              (setf area (area-next area))))
+    (declare (ignore start))
+    (part1 area (mod (- 1000000000 index) length))))
 
 
 (define-solution (2018 18) (area parse-area)
