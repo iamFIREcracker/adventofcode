@@ -71,7 +71,6 @@
     :search-costs-table
     :search-unit-cost
     :bfs
-    :floyd
     :binary-search
 
     :mkstrc

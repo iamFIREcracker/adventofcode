@@ -701,36 +701,6 @@
         cost-so-far))))
 
 
-(defun floyd (next init-state &key (copier 'identity) (key 'identity) (test 'eql))
-  "Also called the 'tortoise and the hare algorithm',"
-  (let (tortoise-state hare-state cycles-at cycle-size)
-    (loop
-      :initially (setf tortoise-state (funcall next (funcall copier init-state))
-                       hare-state (funcall next (funcall copier tortoise-state)))
-      :for tortoise = (funcall key tortoise-state)
-      :for hare = (funcall key hare-state)
-      :while (not (funcall test tortoise hare))
-      :do (setf tortoise-state (funcall next tortoise-state)
-                hare-state (funcall next (funcall next hare-state))))
-    (loop
-      :initially (setf tortoise-state (funcall copier init-state)
-                       cycles-at 0)
-      :for tortoise = (funcall key tortoise-state)
-      :for hare = (funcall key hare-state)
-      :while (not (funcall test tortoise hare))
-      :do (setf tortoise-state (funcall next tortoise-state)
-                hare-state (funcall next hare-state)
-                cycles-at (1+ cycles-at)))
-    (loop
-      :with tortoise = (funcall key tortoise-state)
-      :initially (setf hare-state (funcall next (funcall copier tortoise-state))
-                       cycle-size 1)
-      :for hare = (funcall key hare-state)
-      :while (not (funcall test tortoise hare))
-      :do (setf hare-state (funcall next hare-state)
-                cycle-size (1+ cycle-size)))
-    (list cycles-at cycle-size tortoise-state)))
-
 (defun binary-search (lo hi next)
   (loop for mid = (floor (+ lo hi) 2)
         when (< hi lo) return (values mid nil) do
